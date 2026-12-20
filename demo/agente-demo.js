@@ -1,13 +1,13 @@
 // Agente de demonstração: faz o papel do Claude Code nos prints e no GIF do README.
 // Não chama nenhuma IA: só toca um roteiro, escreve o registro de sessão que o Claude Code
-// escreveria (~/.claude/sessions) e a resposta final no histórico, pro NEXUS mostrar os status.
+// escreveria (~/.claude/sessions) e a resposta final no histórico, pro Hive mostrar os status.
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
 const args = process.argv.slice(2);
 const sid = args[args.indexOf('--resume') + 1] || 'nova';
-const EN = process.env.NEXUS_IDIOMA === 'en';
+const EN = process.env.HIVE_IDIOMA === 'en';
 const ROTEIROS = require(EN ? './roteiros-en.json' : './roteiros.json');
 const tx = (pt, en) => (EN ? en : pt);
 const r = ROTEIROS[sid] || ROTEIROS.nova;
@@ -23,7 +23,7 @@ const out = (s = '') => process.stdout.write(s);
 const linha = (s = '') => out(s + '\r\n');
 const dormir = (ms) => new Promise((res) => setTimeout(res, ms));
 
-// registro igual ao do Claude Code, pro NEXUS saber o status (trabalhando / esperando / parado)
+// registro igual ao do Claude Code, pro Hive saber o status (trabalhando / esperando / parado)
 const pastaReg = path.join(os.homedir(), '.claude', 'sessions');
 fs.mkdirSync(pastaReg, { recursive: true });
 const arqReg = path.join(pastaReg, `${process.ppid}.json`);
@@ -107,7 +107,7 @@ async function passo(p) {
     linha(`${c.amarelo}╰──────────────────────────────────────────────╯${c.rst}`);
     status('waiting');
   } else {
-    // continua trabalhando pra sempre (fica amarelo no NEXUS)
+    // continua trabalhando pra sempre (fica amarelo no Hive)
     const extra = r.loop || [];
     for (let i = 0; ; i++) {
       if (extra.length) { await girar(extra[i % extra.length].girando || tx('Trabalhando', 'Working'), 4); await passo(extra[i % extra.length]); }

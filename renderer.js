@@ -441,7 +441,7 @@
     nomeInp.focus(); nomeInp.select();
   }
 
-  // sessão aberta no NEXUS: fecha e depois apaga a conversa
+  // sessão aberta no Hive: fecha e depois apaga a conversa
   function apagarAberta(id) {
     const r = ativasPc.find((a) => a.nexusId === id);
     const titulo = tituloDe(id);
@@ -475,7 +475,7 @@
     if (sid && apelidos[sid]) return apelidos[sid];
     const padrao = /^(Sessão|Codex) \d+$/.test(s.info.titulo) || s.info.titulo === 'Sessão retomada' || s.info.titulo === NOME_ANTIGO;
     if (!padrao) return s.info.titulo;
-    // nome dado pelo /rename > título do Claude ou gerado pelo NEXUS > "Nova sessão" (ainda sem conversa)
+    // nome dado pelo /rename > título do Claude ou gerado pelo Hive > "Nova sessão" (ainda sem conversa)
     return r?.nome || r?.titulo || (s.info.agente === 'codex' ? s.info.titulo : 'Nova sessão');
   }
 
@@ -541,7 +541,7 @@
   }
 
   // põe a janela do Claude Desktop em cima do painel onde ela está (ou esconde, se não está na tela
-  // ou se tem uma janela/menu do NEXUS aberto por cima, que ficaria escondido atrás do app)
+  // ou se tem uma janela/menu do Hive aberto por cima, que ficaria escondido atrás do app)
   let ultimaPos = '';
   function posicionarWeb() {
     for (const s of abertas.values()) {
@@ -583,7 +583,7 @@
   function mudarLayout(n) {
     layout = n;
     const visiveis = slots.filter(Boolean);
-    // completa com outras sessões abertas do NEXUS que estejam fora da tela
+    // completa com outras sessões abertas do Hive que estejam fora da tela
     for (const id of abertas.keys()) if (visiveis.length < n && !visiveis.includes(id)) visiveis.push(id);
     slots = Array.from({ length: n }, (_, i) => visiveis[i] || null);
     if (slotFoco >= n) slotFoco = n - 1;
@@ -622,7 +622,7 @@
   }
 
   // ---------- Claude Desktop (o app de verdade, encaixado num painel) ----------
-  // A janela do app é colocada dentro da do NEXUS pelo Windows; aqui só dizemos onde ela fica.
+  // A janela do app é colocada dentro da do Hive pelo Windows; aqui só dizemos onde ela fica.
   // (o campo "web: true" reaproveita a lógica de painel que não é terminal)
   let desktopSeq = 0;
   async function novoDesktop() {
@@ -647,7 +647,7 @@
     const s = [...abertas.values()].find((x) => x.web);
     if (s) { s.pronto = false; fecharSessao(s.info.id); piscar('Claude Desktop foi fechado'); }
   });
-  // menus e janelas do NEXUS ficariam por baixo do app: confere de tempos em tempos
+  // menus e janelas do Hive ficariam por baixo do app: confere de tempos em tempos
   setInterval(() => posicionarWeb(), 400);
 
   // ---------- ponte entre painéis ----------
@@ -838,7 +838,7 @@
 
   // ---------- barra lateral ----------
   const STATUS = { busy: 'trabalhando', waiting: 'esperando você', idle: 'parada', starting: 'iniciando', ativa: 'ativa', morta: 'encerrada' };
-  const ORIGEM = { nexus: 'nexus', desktop: 'desktop', vscode: 'vs code', cli: 'terminal' };
+  const ORIGEM = { nexus: 'hive', desktop: 'desktop', vscode: 'vs code', cli: 'terminal' };
 
   // mascote de pixel em cada card: mostra de relance o que o agente está fazendo
   // trabalhando = digitando no notebook (de óculos escuros, de fone ou normal, varia por sessão)
@@ -920,7 +920,7 @@
   function desenharAbertas() {
     const el = $('abertas');
     const reg = new Map(ativasPc.filter((a) => a.nexusId).map((a) => [a.nexusId, a]));
-    // só as abas abertas aqui no NEXUS (sessões do Desktop/VS Code ficam em Recentes)
+    // só as abas abertas aqui no Hive (sessões do Desktop/VS Code ficam em Recentes)
     // primeiro as que estão na tela (na ordem dos painéis), depois as escondidas, num grupo separado
     const naTela = slots.filter((id) => id && abertas.has(id));
     const fora = [...abertas.keys()].filter((id) => !naTela.includes(id));
@@ -1044,7 +1044,7 @@
     if (verificando) return;
     verificando = true;
     try {
-      // a mesma conversa pode estar registrada mais de uma vez (NEXUS + Desktop): junta num status só
+      // a mesma conversa pode estar registrada mais de uma vez (Hive + Desktop): junta num status só
       const peso = { busy: 3, waiting: 2, idle: 1 };
       const porSessao = new Map();
       for (const a of ativasPc) {
@@ -1374,16 +1374,16 @@
 
   apelidos = await window.term.apelidos();
   projetos = await window.term.projetos();
-  for (const p of projetos) p.aberto = false; // ao abrir o NEXUS, projetos começam fechados
+  for (const p of projetos) p.aberto = false; // ao abrir o Hive, projetos começam fechados
   desenharSlots();
   await atualizarAtivas();
   await carregarHistorico();
   const ws = await window.term.workspace();
-  // modo demo (NEXUS_TESTE=demo, usado pra gerar os prints do README): restaura sem perguntar
+  // modo demo (HIVE_TESTE=demo, usado pra gerar os prints do README): restaura sem perguntar
   if (ws?.itens?.length && (cfg._teste === 'demo' || await perguntarRestaurar(ws))) await restaurarWorkspace(ws);
   else await novaSessao();
   workspacePronto = true;
   guardarWorkspace();
-  // só pra teste automático (variável NEXUS_TESTE=web): abre o painel do claude.ai ao lado
+  // só pra teste automático (variável HIVE_TESTE=web): abre o painel do claude.ai ao lado
   if (cfg._teste === 'web') { mudarLayout(2); slotFoco = 1; novoDesktop(); }
 })();

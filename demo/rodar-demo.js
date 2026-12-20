@@ -1,4 +1,4 @@
-// Abre o NEXUS em modo demonstração: uma "casa" falsa com conversas de exemplo,
+// Abre o Hive em modo demonstração: uma "casa" falsa com conversas de exemplo,
 // projetos, uso e quatro sessões do agente de demo, sem tocar nas suas conversas de verdade.
 //   npm run demo                 → abre pra você olhar
 //   npm run demo -- --gravar     → grava os prints e o GIF em docs/ (precisa do ffmpeg)
@@ -56,7 +56,7 @@ for (const s of SESSOES) {
 }
 fs.mkdirSync(path.join(CASA, '.claude', 'sessions'), { recursive: true });
 
-// dados do NEXUS: projetos com ícone, uso e o workspace com 4 sessões
+// dados do Hive: projetos com ícone, uso e o workspace com 4 sessões
 fs.mkdirSync(DADOS, { recursive: true });
 const icone = (a, b, letra) => 'data:image/svg+xml;base64,' + Buffer.from(
   `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="96" height="96" fill="url(#g)"/><text x="48" y="64" font-family="Segoe UI,Arial" font-weight="800" font-size="46" fill="#fff" text-anchor="middle">${letra}</text></svg>`).toString('base64');
@@ -87,10 +87,10 @@ const filho = spawn(electron, [RAIZ, `--user-data-dir=${DADOS}`], {
   env: {
     ...process.env,
     USERPROFILE: CASA, HOME: CASA,
-    NEXUS_CONFIG: path.join(BASE, 'config.demo.json'),
-    NEXUS_TESTE: 'demo',
-    NEXUS_IDIOMA: EN ? 'en' : 'pt',
-    ...(gravar ? { NEXUS_GRAVAR: path.join(BASE, 'gravacao') } : {}),
+    HIVE_CONFIG: path.join(BASE, 'config.demo.json'),
+    HIVE_TESTE: 'demo',
+    HIVE_IDIOMA: EN ? 'en' : 'pt',
+    ...(gravar ? { HIVE_GRAVAR: path.join(BASE, 'gravacao') } : {}),
   },
 });
 filho.on('exit', (code) => {

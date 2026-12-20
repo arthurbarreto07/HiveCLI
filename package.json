@@ -1,5 +1,5 @@
 {
-  "name": "nexus-cli",
+  "name": "hive-cli",
   "version": "1.0.0",
   "description": "The command center for Claude Code: run up to 4 sessions side by side with live status, usage ring, projects and notifications.",
   "main": "main.js",
@@ -22,7 +22,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/arthurbarreto07/NexusCLI.git"
+    "url": "https://github.com/arthurbarreto07/HiveCLI.git"
   },
   "dependencies": {
     "@xterm/addon-fit": "^0.10.0",
@@ -34,5 +34,5 @@
   "devDependencies": {
     "electron": "^33.0.0"
   },
-  "homepage": "https://github.com/arthurbarreto07/NexusCLI#readme"
+  "homepage": "https://github.com/arthurbarreto07/HiveCLI#readme"
 }

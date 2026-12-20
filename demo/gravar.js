@@ -1,4 +1,4 @@
-// Só no modo demo com NEXUS_GRAVAR: tira os prints e os quadros do GIF da própria janela.
+// Só no modo demo com HIVE_GRAVAR: tira os prints e os quadros do GIF da própria janela.
 const fs = require('fs');
 const path = require('path');
 

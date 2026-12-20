@@ -7,14 +7,14 @@ const pty = require('node-pty');
 // config.json = padrão do projeto; config.local.json (fora do git) = suas preferências por cima
 const config = (() => {
   const ler = (f) => { try { return JSON.parse(fs.readFileSync(path.resolve(__dirname, f), 'utf8')); } catch { return {}; } };
-  // NEXUS_CONFIG aponta pra outro arquivo (ex.: o modo demo dos prints) em vez do config.local.json
-  return { ...ler('config.json'), ...ler(process.env.NEXUS_CONFIG || 'config.local.json') };
+  // HIVE_CONFIG aponta pra outro arquivo (ex.: o modo demo dos prints) em vez do config.local.json
+  return { ...ler('config.json'), ...ler(process.env.HIVE_CONFIG || 'config.local.json') };
 })();
-// idioma da interface (pt/en). "auto" segue o idioma do Windows; NEXUS_IDIOMA força (prints do README)
+// idioma da interface (pt/en). "auto" segue o idioma do Windows; HIVE_IDIOMA força (prints do README)
 let IDIOMA_APP = null;
 function idiomaApp() {
   if (IDIOMA_APP) return IDIOMA_APP;
-  const pedido = process.env.NEXUS_IDIOMA || config.idiomaApp || 'auto';
+  const pedido = process.env.HIVE_IDIOMA || config.idiomaApp || 'auto';
   const sistema = (() => { try { return app.getPreferredSystemLanguages?.()[0] || app.getLocale(); } catch { return 'en'; } })();
   IDIOMA_APP = pedido === 'auto' ? (/^pt/i.test(sistema) ? 'pt' : 'en') : (pedido === 'pt' ? 'pt' : 'en');
   return IDIOMA_APP;
@@ -23,7 +23,7 @@ const EN = () => idiomaApp() === 'en';
 // idioma das respostas do Claude: "auto" acompanha a interface
 const idiomaRespostas = () => (!config.idioma || config.idioma === 'auto' ? (EN() ? 'english' : 'portuguese') : config.idioma);
 const PASTA_PROJETOS = path.join(os.homedir(), '.claude', 'projects');
-// dados do NEXUS (projetos, workspace, nomes) sempre na mesma pasta, mesmo que o nome do pacote mude
+// dados do Hive (projetos, workspace, nomes) sempre na mesma pasta, mesmo que o nome do pacote mude
 if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', path.join(app.getPath('appData'), 'meu-terminal'));
 
 let win;
@@ -47,7 +47,7 @@ function resolverComando(cmd) {
   }
   return cmd;
 }
-// agentes que o NEXUS sabe abrir
+// agentes que o Hive sabe abrir
 const AGENTES = {
   claude: { comando: config.comando || 'claude', argumentos: config.argumentos || [] },
   codex: { comando: 'codex', argumentos: [] },
@@ -137,7 +137,7 @@ function processoVivo(pid) {
 
 function listarAtivas() {
   if (!fs.existsSync(PASTA_ATIVAS)) return [];
-  const nossas = new Map(); // pid -> id da aba no NEXUS
+  const nossas = new Map(); // pid -> id da aba no Hive
   for (const [id, s] of sessoes) if (s.info.viva) nossas.set(s.pty.pid, id);
 
   const lista = [];
@@ -209,14 +209,14 @@ async function apagar(sessionId, titulo) {
   if (aberta) {
     // está rodando em outro lugar: oferece encerrar o processo e apagar
     const onde = EN()
-      ? ({ desktop: 'in Claude Desktop', vscode: 'in VS Code', cli: 'in another terminal', nexus: 'here in NEXUS' }[aberta.origem] || 'somewhere else')
-      : ({ desktop: 'no Claude Desktop', vscode: 'no VS Code', cli: 'em outro terminal', nexus: 'aqui no NEXUS' }[aberta.origem] || 'em outro lugar');
+      ? ({ desktop: 'in Claude Desktop', vscode: 'in VS Code', cli: 'in another terminal', nexus: 'here in Hive' }[aberta.origem] || 'somewhere else')
+      : ({ desktop: 'no Claude Desktop', vscode: 'no VS Code', cli: 'em outro terminal', nexus: 'aqui no Hive' }[aberta.origem] || 'em outro lugar');
     const r = await dialog.showMessageBox(win, {
       type: 'warning',
       buttons: (EN() ? ['End it and move to Recycle Bin', 'Cancel'] : ['Encerrar e mover pra Lixeira', 'Cancelar']),
       defaultId: 1, cancelId: 1,
       message: EN() ? `Delete "${titulo}"?` : `Apagar "${titulo}"?`,
-      detail: EN() ? `It is running ${onde}. NEXUS will end it there and send the conversation to the Windows Recycle Bin (you can restore it from there).` : `Ela está rodando ${onde}. O NEXUS vai encerrar ela lá e mandar a conversa pra Lixeira do Windows (dá pra restaurar de lá).`,
+      detail: EN() ? `It is running ${onde}. Hive will end it there and send the conversation to the Windows Recycle Bin (you can restore it from there).` : `Ela está rodando ${onde}. O Hive vai encerrar ela lá e mandar a conversa pra Lixeira do Windows (dá pra restaurar de lá).`,
     });
     if (r.response !== 0) return false;
     try { process.kill(aberta.pid); } catch {}
@@ -335,7 +335,7 @@ function primeirasMensagens(arquivo, max = 3) {
   return msgs.filter(Boolean);
 }
 
-// conversa sem título nenhum: pede pro Haiku um título curto, uma vez só, e guarda no NEXUS
+// conversa sem título nenhum: pede pro Haiku um título curto, uma vez só, e guarda no Hive
 function gerarTitulo(sessionId, arquivo) {
   if (gerando.has(sessionId) || lerTitulosAuto()[sessionId] || !AGENTES.claude?.caminho) return;
   const msgs = primeirasMensagens(arquivo);
@@ -370,7 +370,7 @@ function gerarTitulo(sessionId, arquivo) {
   filho.stdin.end(prompt);
 }
 
-// título de uma conversa: nome que você deu > título do Claude > título gerado pelo NEXUS
+// título de uma conversa: nome que você deu > título do Claude > título gerado pelo Hive
 const cacheTitulo = new Map(); // arquivo -> { mtime, titulo }
 function tituloDaConversa(sessionId) {
   const ap = lerApelidos()[sessionId];
@@ -486,10 +486,10 @@ function criarJanela() {
       webviewTag: true, // painel do claude.ai
     },
   });
-  if (process.env.NEXUS_GRAVAR) require('./demo/gravar')(win, process.env.NEXUS_GRAVAR); // prints do README
+  if (process.env.HIVE_GRAVAR) require('./demo/gravar')(win, process.env.HIVE_GRAVAR); // prints do README
   win.loadFile('index.html', { query: { lang: idiomaApp() } });
   win.on('close', () => { try { embutir?.soltar(); } catch {} });
-  // o Desktop é uma janela à parte: acompanha o NEXUS quando ele anda ou muda de tamanho
+  // o Desktop é uma janela à parte: acompanha o Hive quando ele anda ou muda de tamanho
   for (const ev of ['move', 'resize', 'maximize', 'unmaximize', 'restore']) win.on(ev, () => { try { aplicarPosDesktop(); } catch {} });
   win.on('closed', () => {
     for (const id of [...sessoes.keys()]) fecharSessao(id);
@@ -499,7 +499,7 @@ function criarJanela() {
 
 ipcMain.handle('config', () => ({
   ...config,
-  _teste: process.env.NEXUS_TESTE || null,
+  _teste: process.env.HIVE_TESTE || null,
   _casa: os.homedir(),
   _buildWindows: process.platform === 'win32' ? Number(require('os').release().split('.')[2]) || 0 : 0,
 }));
@@ -524,7 +524,7 @@ ipcMain.handle('confirmar', async (_e, { mensagem, detalhe, botao }) => {
   const r = await dialog.showMessageBox(win, { type: 'warning', buttons: [botao || 'OK', EN() ? 'Cancel' : 'Cancelar'], defaultId: 1, cancelId: 1, message: mensagem, detail: detalhe || '' });
   return r.response === 0;
 });
-// workspace: o que estava aberto quando o NEXUS fechou (pra oferecer restaurar na próxima abertura)
+// workspace: o que estava aberto quando o Hive fechou (pra oferecer restaurar na próxima abertura)
 const ARQ_WORKSPACE = () => path.join(app.getPath('userData'), 'workspace.json');
 ipcMain.handle('workspace', () => {
   let w;
@@ -584,7 +584,7 @@ async function consultarUso() {
 }
 ipcMain.on('abrirLink', (_e, url) => { if (/^https:\/\/claude\.ai\//.test(url)) shell.openExternal(url); });
 
-// ---------- Claude Desktop (o app de verdade) encaixado dentro do NEXUS ----------
+// ---------- Claude Desktop (o app de verdade) encaixado dentro do Hive ----------
 let embutir = null;
 try { embutir = require('./embutir'); } catch (e) { console.error('embutir indisponível', e); }
 const escalaJanela = () => (win ? require('electron').screen.getDisplayMatching(win.getBounds()).scaleFactor : 1);
@@ -622,13 +622,13 @@ ipcMain.on('desktop:posicionar', (e, r) => {
 ipcMain.on('desktop:esconder', () => { ultimoRetDesktop = null; embutir?.esconder(); });
 ipcMain.on('desktop:focar', () => embutir?.focar());
 ipcMain.on('desktop:soltar', () => embutir?.soltar());
-// nunca deixa o Desktop preso: ao fechar o NEXUS ele volta a ser uma janela normal
+// nunca deixa o Desktop preso: ao fechar o Hive ele volta a ser uma janela normal
 const soltarDesktop = () => { try { embutir?.soltar(); } catch {} };
 app.on('before-quit', soltarDesktop);
 process.on('exit', soltarDesktop);
 
 // aviso do Windows quando uma sessão termina; clicar traz a janela e abre a sessão
-if (process.platform === 'win32') app.setAppUserModelId('NEXUS');
+if (process.platform === 'win32') app.setAppUserModelId('HiveCLI');
 ipcMain.on('notificar', (_e, { titulo, corpo, id }) => {
   if (!Notification.isSupported()) return;
   const n = new Notification({ title: titulo, body: corpo, icon: path.join(__dirname, 'icone.png'), silent: false });

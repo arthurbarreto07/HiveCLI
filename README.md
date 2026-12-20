@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.svg" alt="NEXUS — the command center for Claude Code" width="100%"/>
+<img src="docs/banner.svg" alt="Hive CLI — the command center for Claude Code" width="100%"/>
 
 <p><b>English</b> · <a href="README.pt-BR.md">Português</a></p>
 
@@ -8,7 +8,7 @@
 [![Electron](https://img.shields.io/badge/Electron-33-0d0f14?style=for-the-badge&logo=electron&logoColor=9feaf9)](https://www.electronjs.org/)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-ready-0d0f14?style=for-the-badge&logo=anthropic&logoColor=ff7a45)](https://docs.claude.com/en/docs/claude-code)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0d0f14?style=for-the-badge&color=ff7a45)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/arthurbarreto07/NexusCLI?style=for-the-badge&logo=github&color=0d0f14&labelColor=0d0f14)](https://github.com/arthurbarreto07/NexusCLI/stargazers)
+[![Stars](https://img.shields.io/github/stars/arthurbarreto07/HiveCLI?style=for-the-badge&logo=github&color=0d0f14&labelColor=0d0f14)](https://github.com/arthurbarreto07/HiveCLI/stargazers)
 
 **Run four Claude Code agents side by side. See which one is working, which one finished, and which one is waiting on you — at a glance.**
 
@@ -16,17 +16,17 @@
 
 <br/>
 
-<img src="docs/demo-en.gif" alt="NEXUS running four Claude Code sessions in a 2×2 grid, statuses changing live in the sidebar" width="100%"/>
+<img src="docs/demo-en.gif" alt="Hive CLI running four Claude Code sessions in a 2×2 grid, statuses changing live in the sidebar" width="100%"/>
 
 </div>
 
 ---
 
-## ✨ Why NEXUS?
+## ✨ Why Hive CLI?
 
 Claude Code is at its best when you give it several tasks at once. Your terminal is not built for that: tabs hide which agent is still working, finished answers get lost, and you only find out you hit your usage limit when it is too late.
 
-**NEXUS is a desktop terminal made just for Claude Code.** It wraps the real `claude` CLI (nothing is re-implemented or proxied) and adds the cockpit around it.
+**Hive CLI is a desktop terminal made just for Claude Code.** It wraps the real `claude` CLI (nothing is re-implemented or proxied) and adds the cockpit around it.
 
 ## 🚀 Features
 
@@ -63,7 +63,7 @@ Group sessions into projects with your own icon (any image), drag to reorder, co
 No more ten tabs called "claude". Sessions get Claude's own title, or a short one written by Haiku from your first messages.
 
 ### ♻️ Workspace restore
-Close NEXUS, open it again, and choose to bring back every session exactly where it was.
+Close Hive CLI, open it again, and choose to bring back every session exactly where it was.
 
 ### 🕘 History that you can search
 Search and resume any past conversation, fork one that is running elsewhere, rename it, or move it to the Recycle Bin.
@@ -130,12 +130,12 @@ claude
 
 When it shows the Claude prompt, you're logged in. Type `/exit` to leave.
 
-### Step 2 · Download NEXUS
+### Step 2 · Download Hive CLI
 
 ```powershell
 cd $HOME
-git clone https://github.com/arthurbarreto07/NexusCLI.git
-cd NexusCLI
+git clone https://github.com/arthurbarreto07/HiveCLI.git
+cd HiveCLI
 ```
 
 <sub>No Git? Click the green <b>Code</b> button on this page → <b>Download ZIP</b>, unzip it, and open PowerShell inside the folder.</sub>
@@ -154,18 +154,18 @@ Takes about a minute (it downloads Electron). Some yellow `warn` lines are norma
 npm run atalho
 ```
 
-A **NEXUS** icon appears on your Desktop and in the Start menu.
+A **Hive CLI** icon appears on your Desktop and in the Start menu.
 
 ### Step 5 · Open it 🎉
 
-Double-click **NEXUS**. Press <kbd>Ctrl</kbd>+<kbd>T</kbd> for a new session and use the layout buttons at the top to split the screen.
+Double-click **Hive CLI**. Press <kbd>Ctrl</kbd>+<kbd>T</kbd> for a new session and use the layout buttons at the top to split the screen.
 
 <sub>Prefer the terminal? `npm start` inside the folder does the same thing.</sub>
 
 ### Updating
 
 ```powershell
-cd $HOME\NexusCLI
+cd $HOME\HiveCLI
 git pull
 npm install
 ```
@@ -207,7 +207,7 @@ Defaults live in [`config.json`](config.json). Put your own overrides in a `conf
 
 ```mermaid
 flowchart LR
-    subgraph NEXUS["NEXUS (Electron)"]
+    subgraph HIVE["Hive CLI (Electron)"]
         UI["Renderer<br/>xterm.js panes · sidebar"]
         MAIN["Main process"]
     end
@@ -222,13 +222,13 @@ flowchart LR
     MAIN -->|Win32 via koffi| DESK["Claude Desktop window"]
 ```
 
-- **No proxy, no API keys.** NEXUS spawns the official `claude` binary in a pseudo-terminal. Your login, settings, MCP servers and hooks all keep working.
+- **No proxy, no API keys.** Hive CLI spawns the official `claude` binary in a pseudo-terminal. Your login, settings, MCP servers and hooks all keep working.
 - **Status** comes from the registry Claude Code keeps in `~/.claude/sessions`; **"finished"** is confirmed by reading the last answer in the transcript.
 - **Usage** comes from a tiny status line script ([`statusline.js`](statusline.js)) that Claude Code calls after each answer.
-- **Claude Desktop** is docked with a few Win32 calls ([`embutir.js`](embutir.js)) and handed back intact when NEXUS closes.
+- **Claude Desktop** is docked with a few Win32 calls ([`embutir.js`](embutir.js)) and handed back intact when Hive CLI closes.
 
 ```
-NexusCLI/
+HiveCLI/
 ├── main.js          # sessions, PTYs, history, titles, usage, notifications
 ├── renderer.js      # panes, sidebar, projects, cards
 ├── preload.js       # safe bridge between the two
@@ -244,7 +244,7 @@ NexusCLI/
 Every screenshot and the GIF above come from a built-in demo with fake data, so you can try the UI without touching your real conversations:
 
 ```powershell
-npm run demo              # open NEXUS with sample sessions and projects
+npm run demo              # open Hive CLI with sample sessions and projects
 npm run demo -- --gravar  # re-record docs/*.png and docs/demo.gif (needs ffmpeg)
 npm run demo -- --gravar --en   # same, with the English interface (*-en.png)
 ```
@@ -260,9 +260,9 @@ Close PowerShell and open a new one after installing. If it still fails, restart
 </details>
 
 <details>
-<summary><b>NEXUS opens but the terminal says "Not logged in"</b></summary>
+<summary><b>Hive CLI opens but the terminal says "Not logged in"</b></summary>
 
-Run `claude` once in PowerShell and finish the login in your browser, then open a new session in NEXUS.
+Run `claude` once in PowerShell and finish the login in your browser, then open a new session in Hive CLI.
 </details>
 
 <details>
@@ -274,7 +274,7 @@ Install **App Installer** from the Microsoft Store, or download Node.js from [no
 <details>
 <summary><b>The usage ring says "Uso indisponível"</b></summary>
 
-It fills in after the first answer Claude gives in any NEXUS session.
+It fills in after the first answer Claude gives in any Hive CLI session.
 </details>
 
 ## 🗺️ Roadmap
@@ -287,11 +287,11 @@ It fills in after the first answer Claude gives in any NEXUS session.
 
 ## 🤝 Contributing
 
-Issues and pull requests are welcome! If NEXUS makes your day with Claude Code better, **a ⭐ helps a lot** — it's how other people find the project.
+Issues and pull requests are welcome! If Hive CLI makes your day with Claude Code better, **a ⭐ helps a lot** — it's how other people find the project.
 
 <div align="center">
 
-[![Star History Chart](https://api.star-history.com/svg?repos=arthurbarreto07/NexusCLI&type=Date&theme=dark)](https://star-history.com/#arthurbarreto07/NexusCLI&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=arthurbarreto07/HiveCLI&type=Date&theme=dark)](https://star-history.com/#arthurbarreto07/HiveCLI&Date)
 
 <br/>
 

@@ -1,4 +1,4 @@
-// Encaixa a janela do Claude Desktop (o app de verdade) dentro da janela do NEXUS, usando a API do Windows.
+// Encaixa a janela do Claude Desktop (o app de verdade) dentro da janela do Hive, usando a API do Windows.
 // A janela continua sendo do Claude Desktop (ferramentas, arquivos, MCP, Chrome): só passa a morar dentro da nossa.
 const koffi = require('koffi');
 
@@ -87,7 +87,7 @@ function encaixar(hwnd, pai) {
   const estiloEx = Number(GetWindowLongPtrW(hwnd, GWL_EXSTYLE));
   if (!atual) atual = { hwnd, estilo, estiloEx, rect: r };
   // Não vira janela FILHA (WS_CHILD): filha de outro processo não recebe teclado.
-  // Vira janela "acompanhante" do NEXUS (owned popup): sem moldura, sempre na frente do NEXUS,
+  // Vira janela "acompanhante" do Hive (owned popup): sem moldura, sempre na frente do Hive,
   // some junto quando ele minimiza, fora da barra de tarefas — e com teclado funcionando.
   const novo = ((estilo & ~(WS_CHILD | WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX)) | WS_POPUP) >>> 0;
   SetWindowLongPtrW(hwnd, GWL_STYLE, novo | 0);

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.svg" alt="NEXUS — a central de comando do Claude Code" width="100%"/>
+<img src="docs/banner.svg" alt="Hive CLI — a central de comando do Claude Code" width="100%"/>
 
 <p><a href="README.md">English</a> · <b>Português</b></p>
 
@@ -8,7 +8,7 @@
 [![Electron](https://img.shields.io/badge/Electron-33-0d0f14?style=for-the-badge&logo=electron&logoColor=9feaf9)](https://www.electronjs.org/)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-pronto-0d0f14?style=for-the-badge&logo=anthropic&logoColor=ff7a45)](https://docs.claude.com/pt/docs/claude-code)
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-0d0f14?style=for-the-badge&color=ff7a45)](LICENSE)
-[![Estrelas](https://img.shields.io/github/stars/arthurbarreto07/NexusCLI?style=for-the-badge&logo=github&color=0d0f14&labelColor=0d0f14&label=estrelas)](https://github.com/arthurbarreto07/NexusCLI/stargazers)
+[![Estrelas](https://img.shields.io/github/stars/arthurbarreto07/HiveCLI?style=for-the-badge&logo=github&color=0d0f14&labelColor=0d0f14&label=estrelas)](https://github.com/arthurbarreto07/HiveCLI/stargazers)
 
 **Rode quatro agentes do Claude Code lado a lado. Veja num relance qual está trabalhando, qual terminou e qual está esperando você.**
 
@@ -16,17 +16,17 @@
 
 <br/>
 
-<img src="docs/demo.gif" alt="NEXUS rodando quatro sessões do Claude Code em grade 2×2, com os status mudando ao vivo na barra lateral" width="100%"/>
+<img src="docs/demo.gif" alt="Hive CLI rodando quatro sessões do Claude Code em grade 2×2, com os status mudando ao vivo na barra lateral" width="100%"/>
 
 </div>
 
 ---
 
-## ✨ Por que o NEXUS?
+## ✨ Por que o Hive CLI?
 
 O Claude Code rende mais quando você dá várias tarefas ao mesmo tempo. O terminal comum não foi feito para isso: as abas escondem qual agente ainda está trabalhando, respostas prontas se perdem no meio das outras e você só descobre que estourou o limite de uso quando já é tarde.
 
-**O NEXUS é um terminal para Windows feito só para o Claude Code.** Ele roda o `claude` oficial (nada é reimplementado nem passa por servidor intermediário) e coloca em volta o painel de controle que faltava.
+**O Hive CLI é um terminal para Windows feito só para o Claude Code.** Ele roda o `claude` oficial (nada é reimplementado nem passa por servidor intermediário) e coloca em volta o painel de controle que faltava.
 
 ## 🚀 Recursos
 
@@ -48,7 +48,7 @@ Cada card mostra o que o agente está fazendo, lido direto do registro de sessõ
 | 🔴 **Parada** | parada, sem fazer nada |
 
 ### 🔔 Notificações sem enxurrada
-Uma notificação do Windows aparece **uma vez por resposta final**. O NEXUS confere no histórico da conversa, então comandos longos não geram alarme falso. Clicar nela leva direto para a sessão.
+Uma notificação do Windows aparece **uma vez por resposta final**. O Hive CLI confere no histórico da conversa, então comandos longos não geram alarme falso. Clicar nela leva direto para a sessão.
 
 ### ◔ Anel de uso
 Seus limites do plano (5 horas e semanal) num anel pequeno na barra lateral, com um painel igual ao do claude.ai. Os números vêm da status line do Claude Code, sem nenhuma consulta extra.
@@ -63,12 +63,12 @@ Agrupe sessões em projetos com ícone próprio (qualquer imagem), arraste para 
 Chega de dez abas chamadas "claude". Cada sessão ganha o título que o Claude dá ou um título curto escrito pelo Haiku a partir das suas primeiras mensagens.
 
 ### ♻️ Restaurar o workspace
-Feche o NEXUS, abra de novo e escolha trazer de volta todas as sessões, cada uma no seu painel.
+Feche o Hive CLI, abra de novo e escolha trazer de volta todas as sessões, cada uma no seu painel.
 
 ### 🕘 Histórico com busca
 Busque e retome qualquer conversa antiga, abra uma cópia de uma que está rodando em outro lugar, renomeie ou mande para a Lixeira.
 
-### 🖥️ Claude Desktop dentro do NEXUS
+### 🖥️ Claude Desktop dentro do Hive CLI
 Encaixe o app Claude Desktop de verdade num painel, com ferramentas, arquivos e extensões funcionando.
 
 ### ☁️ Remote Control e nuvem
@@ -130,12 +130,12 @@ claude
 
 Quando aparecer o campo de digitação do Claude, o login está feito. Digite `/exit` para sair.
 
-### Passo 2 · Baixe o NEXUS
+### Passo 2 · Baixe o Hive CLI
 
 ```powershell
 cd $HOME
-git clone https://github.com/arthurbarreto07/NexusCLI.git
-cd NexusCLI
+git clone https://github.com/arthurbarreto07/HiveCLI.git
+cd HiveCLI
 ```
 
 <sub>Sem Git? Clique no botão verde <b>Code</b> nesta página → <b>Download ZIP</b>, descompacte e abra o PowerShell dentro da pasta.</sub>
@@ -154,18 +154,18 @@ Leva cerca de um minuto (ele baixa o Electron). Algumas linhas amarelas de `warn
 npm run atalho
 ```
 
-Aparece um ícone **NEXUS** na Área de Trabalho e no Menu Iniciar.
+Aparece um ícone **Hive CLI** na Área de Trabalho e no Menu Iniciar.
 
 ### Passo 5 · Abra 🎉
 
-Dê dois cliques em **NEXUS**. Aperte <kbd>Ctrl</kbd>+<kbd>T</kbd> para abrir uma sessão nova e use os botões de layout no topo para dividir a tela.
+Dê dois cliques em **Hive CLI**. Aperte <kbd>Ctrl</kbd>+<kbd>T</kbd> para abrir uma sessão nova e use os botões de layout no topo para dividir a tela.
 
 <sub>Prefere o terminal? `npm start` dentro da pasta faz a mesma coisa.</sub>
 
 ### Atualizar
 
 ```powershell
-cd $HOME\NexusCLI
+cd $HOME\HiveCLI
 git pull
 npm install
 ```
@@ -207,7 +207,7 @@ Os padrões ficam no [`config.json`](config.json). Para mudar algo, crie um `con
 
 ```mermaid
 flowchart LR
-    subgraph NEXUS["NEXUS (Electron)"]
+    subgraph HIVE["Hive CLI (Electron)"]
         UI["Interface<br/>painéis xterm.js · barra lateral"]
         MAIN["Processo principal"]
     end
@@ -222,13 +222,13 @@ flowchart LR
     MAIN -->|Win32 via koffi| DESK["Janela do Claude Desktop"]
 ```
 
-- **Sem intermediário e sem chave de API.** O NEXUS abre o `claude` oficial num pseudoterminal. Seu login, configurações, servidores MCP e hooks continuam funcionando.
+- **Sem intermediário e sem chave de API.** O Hive CLI abre o `claude` oficial num pseudoterminal. Seu login, configurações, servidores MCP e hooks continuam funcionando.
 - **O status** vem do registro que o Claude Code mantém em `~/.claude/sessions`. O **"finalizado"** é confirmado lendo a última resposta no histórico da conversa.
 - **O uso** vem de um script pequeno de status line ([`statusline.js`](statusline.js)) que o Claude Code chama depois de cada resposta.
-- **O Claude Desktop** é encaixado com algumas chamadas da API do Windows ([`embutir.js`](embutir.js)) e devolvido intacto quando o NEXUS fecha.
+- **O Claude Desktop** é encaixado com algumas chamadas da API do Windows ([`embutir.js`](embutir.js)) e devolvido intacto quando o Hive CLI fecha.
 
 ```
-NexusCLI/
+HiveCLI/
 ├── main.js          # sessões, terminais, histórico, títulos, uso, notificações
 ├── renderer.js      # painéis, barra lateral, projetos, cards
 ├── preload.js       # ponte segura entre os dois
@@ -244,7 +244,7 @@ NexusCLI/
 Todos os prints e o GIF acima saíram de um modo demonstração com dados de exemplo. Dá para ver a interface sem mexer nas suas conversas de verdade:
 
 ```powershell
-npm run demo              # abre o NEXUS com sessões e projetos de exemplo
+npm run demo              # abre o Hive CLI com sessões e projetos de exemplo
 npm run demo -- --gravar  # regrava docs/*.png e docs/demo.gif (precisa do ffmpeg)
 npm run demo -- --gravar --en   # o mesmo, com a interface em inglês (*-en.png)
 ```
@@ -260,9 +260,9 @@ Feche o PowerShell e abra um novo depois de instalar. Se continuar, reinicie o W
 </details>
 
 <details>
-<summary><b>O NEXUS abre, mas o terminal diz "Not logged in"</b></summary>
+<summary><b>O Hive CLI abre, mas o terminal diz "Not logged in"</b></summary>
 
-Rode `claude` uma vez no PowerShell e termine o login no navegador. Depois abra uma sessão nova no NEXUS.
+Rode `claude` uma vez no PowerShell e termine o login no navegador. Depois abra uma sessão nova no Hive CLI.
 </details>
 
 <details>
@@ -274,7 +274,7 @@ Instale o **Instalador de Aplicativo** (App Installer) pela Microsoft Store, ou 
 <details>
 <summary><b>O anel de uso mostra "Uso indisponível"</b></summary>
 
-Ele se preenche depois da primeira resposta do Claude em qualquer sessão do NEXUS.
+Ele se preenche depois da primeira resposta do Claude em qualquer sessão do Hive CLI.
 </details>
 
 ## 🗺️ Próximos passos
@@ -287,11 +287,11 @@ Ele se preenche depois da primeira resposta do Claude em qualquer sessão do NEX
 
 ## 🤝 Contribuir
 
-Issues e pull requests são bem-vindos! Se o NEXUS melhorou seu dia com o Claude Code, **uma ⭐ ajuda muito**: é assim que outras pessoas encontram o projeto.
+Issues e pull requests são bem-vindos! Se o Hive CLI melhorou seu dia com o Claude Code, **uma ⭐ ajuda muito**: é assim que outras pessoas encontram o projeto.
 
 <div align="center">
 
-[![Gráfico de estrelas](https://api.star-history.com/svg?repos=arthurbarreto07/NexusCLI&type=Date&theme=dark)](https://star-history.com/#arthurbarreto07/NexusCLI&Date)
+[![Gráfico de estrelas](https://api.star-history.com/svg?repos=arthurbarreto07/HiveCLI&type=Date&theme=dark)](https://star-history.com/#arthurbarreto07/HiveCLI&Date)
 
 <br/>
 

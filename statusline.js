@@ -1,6 +1,6 @@
-// Status line das sessões abertas pelo NEXUS.
+// Status line das sessões abertas pelo Hive.
 // O Claude Code manda um JSON pelo stdin a cada atualização; daqui tiramos os limites de uso (rate_limits)
-// e gravamos num arquivo que o NEXUS lê pra mostrar o anel de uso na barra lateral.
+// e gravamos num arquivo que o Hive lê pra mostrar o anel de uso na barra lateral.
 // Uso: node statusline.js <arquivo-de-saida.json>
 const fs = require('fs');
 const saida = process.argv[2];
