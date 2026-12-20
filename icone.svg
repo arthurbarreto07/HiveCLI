@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff9a5c"/>
+      <stop offset="1" stop-color="#e8541f"/>
+    </linearGradient>
+  </defs>
+  <!-- favo (hexágono de pé), cantos arredondados pelo traço -->
+  <polygon points="128,22 220,75 220,181 128,234 36,181 36,75" fill="url(#g)" stroke="url(#g)" stroke-width="28" stroke-linejoin="round"/>
+  <!-- prompt >_ -->
+  <path d="M82 92 L124 128 L82 164" fill="none" stroke="#14100d" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="140" y1="166" x2="178" y2="166" stroke="#14100d" stroke-width="25" stroke-linecap="round"/>
+</svg>

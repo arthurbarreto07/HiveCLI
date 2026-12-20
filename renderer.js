@@ -4,8 +4,10 @@
 
   document.title = cfg.nome;
   $('nome').textContent = cfg.nome;
-  document.documentElement.style.setProperty('--destaque', cfg.corDestaque);
-  document.documentElement.style.setProperty('--fundo', cfg.fundoJanela);
+  // tema visual (Hive, Dracula, Nord…): interface + terminal; a escolha fica salva neste PC
+  let temaId = window.temaEscolhido(cfg);
+  let tema = window.coresDoTema(temaId, cfg);
+  window.aplicarCoresUi(tema.ui);
 
   const abertas = new Map(); // id -> { info, xterm, fit, painel, fim }
   let ativa = null;          // sessão com foco
@@ -61,6 +63,9 @@
       const b = document.createElement('button');
       b.textContent = it.rotulo;
       if (it.perigo) b.classList.add('perigo');
+      if (it.marcado) b.classList.add('marcado');
+      if (it.amostra) { const a = document.createElement('i'); a.className = 'amostra'; a.style.background = it.amostra; b.prepend(a); }
+      if (it.aoPassar) { b.onmouseenter = it.aoPassar; }
       b.onclick = () => { menu.remove(); it.acao(); };
       menu.appendChild(b);
     }
@@ -710,7 +715,7 @@
 
     const xterm = new Terminal({
       fontFamily: cfg.fonte, fontSize: cfg.tamanhoFonte, lineHeight: 1.15,
-      cursorBlink: true, cursorStyle: 'bar', allowProposedApi: true, scrollback: 10000, theme: cfg.tema,
+      cursorBlink: true, cursorStyle: 'bar', allowProposedApi: true, scrollback: 10000, theme: tema.terminal,
       // avisa o xterm que do outro lado está o ConPTY do Windows: sem isso ele se perde quando o
       // Claude limpa e redesenha a tela (ex.: ao fechar o /usage com ESC)
       ...(cfg._buildWindows ? { windowsPty: { backend: 'conpty', buildNumber: cfg._buildWindows } } : {}),
@@ -825,10 +830,8 @@
 
   function atualizarTopo() {
     const s = abertas.get(ativa);
-    // pasta do usuário aparece como ~ (mais curto e não expõe o nome de usuário em print)
-    const casa = (cfg._casa || '').toLowerCase();
-    const pasta = s && casa && (s.info.pasta || '').toLowerCase().startsWith(casa) ? '~' + s.info.pasta.slice(casa.length) : s?.info.pasta;
-    $('sub').textContent = s ? `${tituloDe(ativa)}  ·  ${pasta}` : (cfg.subtitulo || '');
+    // a barra de cima fica limpa: título e pasta já aparecem no cabeçalho de cada painel
+    $('sub').textContent = '';
     const rc = $('rcBtn');
     const claude = s && s.info.viva && s.info.agente === 'claude';
     rc.style.display = claude ? '' : 'none';
@@ -887,7 +890,7 @@
     const st = concluiu && status !== 'busy' && status !== 'waiting' ? 'feito' : status;
     const ROTULO = { busy: 'TRABALHANDO', feito: 'FINALIZADO', idle: 'PARADA', waiting: 'ESPERANDO', starting: 'INICIANDO', ativa: 'ATIVA', morta: 'ENCERRADA' };
     d.className = `card st-${st}` + (ativo ? ' ativo' : '') + (origem !== 'nexus' && origem !== 'codex' && origem !== 'desktop' ? ' externa' : '');
-    const meta = [origem, nomePasta(pasta) && nomePasta(pasta) !== origem ? nomePasta(pasta) : '', visivel && layout > 1 ? 'na tela' : ''].filter(Boolean).join(' · ');
+    const meta = [ORIGEM[origem] || origem, nomePasta(pasta) && nomePasta(pasta) !== origem ? nomePasta(pasta) : '', visivel && layout > 1 ? 'na tela' : ''].filter(Boolean).join(' · ');
     d.innerHTML = `
       ${mascote(st, titulo + pasta)}
       <div class="card-txt">
@@ -1326,6 +1329,39 @@
     s.xterm.focus(); // o ditado digita onde está o foco
     await window.term.ditado();
     piscar('Pode falar · Enter envia');
+  };
+  // ---------- temas ----------
+  function trocarTema(id, salvar = true) {
+    temaId = id;
+    tema = window.coresDoTema(id, cfg);
+    window.aplicarCoresUi(tema.ui);
+    for (const s of abertas.values()) if (s.xterm) s.xterm.options.theme = tema.terminal;
+    if (salvar) localStorage.setItem('hive.tema', id);
+  }
+  $('temaBtn').onclick = (e) => {
+    e.stopPropagation();
+    const antes = temaId;
+    let escolheu = false;
+    const r = $('temaBtn').getBoundingClientRect();
+    menuContexto(r.right - 220, r.bottom + 6, [
+      { rot: 'TEMA' },
+      ...Object.keys(window.TEMAS).map((id) => {
+        const c = window.coresDoTema(id, cfg).ui;
+        return {
+          rotulo: window.TEMAS[id].nome, marcado: id === antes,
+          amostra: `linear-gradient(135deg, ${c.fundo} 0 50%, ${c.destaque} 50% 100%)`,
+          aoPassar: () => trocarTema(id, false), // prévia ao passar o mouse
+          acao: () => { escolheu = true; trocarTema(id); },
+        };
+      }),
+    ]);
+    // fechou sem escolher: volta pro tema de antes
+    const menu = document.querySelector('.menu-ctx');
+    new MutationObserver((_, obs) => {
+      if (menu.isConnected) return;
+      obs.disconnect();
+      if (!escolheu) trocarTema(antes, false);
+    }).observe(document.body, { childList: true });
   };
   $('pastaBtn').onclick = async () => { const p = await window.term.escolherPasta(); if (p) novaSessao({ cwd: p }); };
   $('nuvemBtn').onclick = () => novaSessao({ teleport: true, titulo: 'Da nuvem' });

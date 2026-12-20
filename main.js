@@ -468,6 +468,30 @@ function listarHistorico(limite = 60) {
   return resultado;
 }
 
+// ---------- ícone na barra de tarefas ----------
+// O app roda pelo electron.exe: sem isso o Windows mostra o ícone do Electron na barra de tarefas.
+// A janela diz qual é o ícone dela e os atalhos "Hive CLI" ganham o mesmo AppUserModelID.
+const APP_ID = 'HiveCLI';
+function iconeNaBarra() {
+  if (process.platform !== 'win32' || !win) return;
+  const ico = path.join(__dirname, 'icone.ico');
+  try {
+    win.setAppDetails({ appId: APP_ID, appIconPath: ico, appIconIndex: 0, relaunchDisplayName: 'Hive CLI',
+      relaunchCommand: `"${process.execPath}" "${__dirname}"` });
+  } catch {}
+  if (process.env.HIVE_TESTE) return; // modo demo/teste não mexe nos atalhos de verdade
+  // atalhos antigos (criados antes do ícone novo): atualiza ícone e ID sem mexer no resto
+  for (const pasta of [app.getPath('desktop'), path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs')]) {
+    const lnk = path.join(pasta, 'Hive CLI.lnk');
+    try {
+      if (!fs.existsSync(lnk)) continue;
+      const atual = shell.readShortcutLink(lnk);
+      if (atual.appUserModelId === APP_ID && atual.icon === ico) continue;
+      shell.writeShortcutLink(lnk, 'update', { icon: ico, iconIndex: 0, appUserModelId: APP_ID });
+    } catch {}
+  }
+}
+
 // ---------- janela ----------
 function criarJanela() {
   win = new BrowserWindow({
@@ -478,7 +502,7 @@ function criarJanela() {
     frame: false,
     backgroundColor: config.fundoJanela,
     title: config.nome,
-    icon: path.join(__dirname, 'icone.png'),
+    icon: path.join(__dirname, process.platform === 'win32' ? 'icone.ico' : 'icone.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -486,6 +510,7 @@ function criarJanela() {
       webviewTag: true, // painel do claude.ai
     },
   });
+  iconeNaBarra();
   if (process.env.HIVE_GRAVAR) require('./demo/gravar')(win, process.env.HIVE_GRAVAR); // prints do README
   win.loadFile('index.html', { query: { lang: idiomaApp() } });
   win.on('close', () => { try { embutir?.soltar(); } catch {} });
@@ -628,7 +653,7 @@ app.on('before-quit', soltarDesktop);
 process.on('exit', soltarDesktop);
 
 // aviso do Windows quando uma sessão termina; clicar traz a janela e abre a sessão
-if (process.platform === 'win32') app.setAppUserModelId('HiveCLI');
+if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
 ipcMain.on('notificar', (_e, { titulo, corpo, id }) => {
   if (!Notification.isSupported()) return;
   const n = new Notification({ title: titulo, body: corpo, icon: path.join(__dirname, 'icone.png'), silent: false });

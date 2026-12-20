@@ -6,7 +6,7 @@
 <title>Terminal</title>
 <link rel="stylesheet" href="node_modules/@xterm/xterm/css/xterm.css">
 <style>
-  :root { --destaque: #ff7a45; --fundo: #0d0f14; --lateral: #0a0c10; --linha: #ffffff12; --texto: #e6e1d6; --fraco: #ffffff66; }
+  :root { --destaque: #ff7a45; --fundo: #0d0f14; --lateral: #0a0c10; --painel: #15181f; --linha: #ffffff12; --texto: #e6e1d6; --fraco: #ffffff66; --sobre: #0d0f14; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: var(--fundo); overflow: hidden; font-family: 'Segoe UI', sans-serif; color: var(--texto); }
   button { font-family: inherit; }
@@ -69,7 +69,7 @@
   .uso-txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .uso-pop {
     position: absolute; left: 8px; right: 8px; bottom: 44px; z-index: 20; padding: 12px 14px 14px;
-    background: #1b1d22; border: 1px solid #ffffff1f; box-shadow: 0 10px 30px #000a;
+    background: var(--painel); border: 1px solid #ffffff1f; box-shadow: 0 10px 30px #000a;
   }
   .uso-pop .cab { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--fraco); margin-bottom: 10px; }
   .uso-pop .cab a { color: var(--texto); cursor: pointer; text-decoration: none; font-weight: 600; }
@@ -88,7 +88,7 @@
     border: 1px solid var(--linha); background: #ffffff06; color: var(--texto); font-size: 12.5px; text-align: left;
   }
   .novas button:hover { border-color: var(--destaque); background: color-mix(in srgb, var(--destaque) 10%, transparent); }
-  .novas button.principal { background: var(--destaque); color: #0d0f14; border-color: transparent; font-weight: 600; }
+  .novas button.principal { background: var(--destaque); color: var(--sobre); border-color: transparent; font-weight: 600; }
   .novas button.principal:hover { filter: brightness(1.1); }
   .ic { width: 16px; text-align: center; flex: none; }
 
@@ -205,7 +205,7 @@
   .pj-icone {
     width: 32px; height: 32px; flex: none; display: grid; place-items: center; overflow: hidden;
     background: linear-gradient(135deg, var(--destaque), color-mix(in srgb, var(--destaque) 45%, #000));
-    color: #0d0f14; font-weight: 800; font-size: 15px; letter-spacing: 0; box-shadow: 0 0 0 1px #ffffff14 inset;
+    color: var(--sobre); font-weight: 800; font-size: 15px; letter-spacing: 0; box-shadow: 0 0 0 1px #ffffff14 inset;
   }
   .projeto.arrastando { opacity: .45; }
   .projeto.soltar-cima { box-shadow: 0 -3px 0 0 var(--destaque); }
@@ -316,7 +316,7 @@
   .mic-pane {
     position: absolute; right: 14px; bottom: 10px; z-index: 3; width: 30px; height: 30px; border-radius: 50%;
     display: grid; place-items: center; cursor: pointer; color: var(--fraco);
-    background: #161a21; border: 1px solid #ffffff14; opacity: .55; transition: opacity .15s, color .15s, border-color .15s;
+    background: var(--painel); border: 1px solid #ffffff14; opacity: .55; transition: opacity .15s, color .15s, border-color .15s;
   }
   .painel:hover .mic-pane, .mic-pane:focus-visible { opacity: 1; }
   .mic-pane:hover { color: var(--destaque); border-color: color-mix(in srgb, var(--destaque) 50%, transparent); }
@@ -335,6 +335,11 @@
 
   /* layout (topo) */
   .layouts { display: flex; gap: 2px; margin-right: 6px; }
+  .tema-btn { width: 28px; height: 24px; display: grid; place-items: center; padding: 0; cursor: pointer; flex: none;
+    background: none; border: 1px solid transparent; border-radius: 7px; color: var(--fraco); }
+  .tema-btn:hover { border-color: var(--linha); color: var(--destaque); }
+  .menu-ctx .amostra { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 9px; vertical-align: -3px; box-shadow: 0 0 0 1px #ffffff26 inset; }
+  .menu-ctx button.marcado::after { content: '✓'; float: right; color: var(--destaque); }
   .lay { width: 26px; height: 22px; border: 1px solid transparent; background: none; cursor: pointer; display: grid; place-items: center; padding: 0; }
   .lay:hover { border-color: var(--linha); }
   .lay.on { border-color: color-mix(in srgb, var(--destaque) 60%, transparent); }
@@ -344,7 +349,7 @@
 
   /* menus */
   .menu-enviar, .menu-ctx {
-    position: fixed; z-index: 20; min-width: 180px; max-width: 280px; background: #15181f; border: 1px solid #ffffff1f;
+    position: fixed; z-index: 20; min-width: 180px; max-width: 280px; background: var(--painel); border: 1px solid #ffffff1f;
     box-shadow: 0 10px 30px #0008; padding: 4px 0; display: flex; flex-direction: column;
   }
   .menu-enviar button, .menu-ctx button {
@@ -353,8 +358,8 @@
   }
   .menu-enviar button:hover, .menu-ctx button:hover { background: #ffffff0f; }
   .menu-ctx button.perigo { color: #ff7b72; }
-  .renomear { position: fixed; z-index: 21; background: #15181f; border: 1px solid var(--destaque); padding: 8px; width: 260px; box-shadow: 0 10px 30px #0008; }
-  .renomear input { width: 100%; background: #0d0f14; border: 1px solid var(--linha); color: var(--texto); padding: 6px 8px; font-size: 12.5px; outline: none; }
+  .renomear { position: fixed; z-index: 21; background: var(--painel); border: 1px solid var(--destaque); padding: 8px; width: 260px; box-shadow: 0 10px 30px #0008; }
+  .renomear input { width: 100%; background: var(--fundo); border: 1px solid var(--linha); color: var(--texto); padding: 6px 8px; font-size: 12.5px; outline: none; }
   .renomear small { display: block; margin-top: 5px; color: var(--fraco); font-size: 10.5px; }
   .menu-ctx .sep { height: 1px; background: #ffffff14; margin: 4px 0; }
   .menu-ctx .rot { padding: 5px 12px 3px; font-size: 10px; letter-spacing: .12em; color: var(--fraco); }
@@ -362,13 +367,13 @@
   /* janela do projeto (nome + sessões) */
   .fundo-modal { position: fixed; inset: 0; z-index: 30; background: #000a; display: grid; place-items: center; }
   .modal {
-    width: min(460px, 92vw); max-height: 80vh; display: flex; flex-direction: column; background: #15181f;
+    width: min(460px, 92vw); max-height: 80vh; display: flex; flex-direction: column; background: var(--painel);
     border: 1px solid #ffffff1f; box-shadow: 0 20px 60px #000a;
   }
   .modal-topo { padding: 14px 16px 10px; border-bottom: 1px solid var(--linha); display: grid; gap: 8px; }
   .modal-topo label { font-size: 10.5px; letter-spacing: .14em; color: var(--fraco); }
   .modal input[type=text] {
-    width: 100%; background: #0d0f14; border: 1px solid var(--linha); color: var(--texto);
+    width: 100%; background: var(--fundo); border: 1px solid var(--linha); color: var(--texto);
     padding: 8px 10px; font-size: 13px; outline: none;
   }
   .modal input[type=text]:focus { border-color: var(--destaque); }
@@ -383,10 +388,10 @@
   .modal-rodape { padding: 10px 16px; border-top: 1px solid var(--linha); display: flex; gap: 8px; align-items: center; }
   .modal-rodape small { flex: 1; color: var(--fraco); font-size: 11px; }
   .modal-rodape button { padding: 7px 14px; font-size: 12.5px; cursor: pointer; border: 1px solid var(--linha); background: transparent; color: var(--texto); }
-  .modal-rodape button.ok { background: var(--destaque); color: #0d0f14; border-color: transparent; font-weight: 600; }
+  .modal-rodape button.ok { background: var(--destaque); color: var(--sobre); border-color: transparent; font-weight: 600; }
   #aviso {
     position: fixed; right: 18px; bottom: 18px; padding: 7px 14px; border-radius: 7px;
-    background: var(--destaque); color: #0d0f14; font-size: 12.5px; font-weight: 600;
+    background: var(--destaque); color: var(--sobre); font-size: 12.5px; font-weight: 600;
     opacity: 0; transform: translateY(6px); transition: .18s; pointer-events: none; z-index: 10;
   }
   #aviso.on { opacity: 1; transform: none; }
@@ -410,6 +415,7 @@
       <span class="sub" id="sub"></span>
     </div>
     <div class="acoes-topo">
+      <button class="tema-btn" id="temaBtn" title="Tema (Dracula, Nord, Tokyo Night…)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.1" fill="currentColor"/><circle cx="10.5" cy="7" r="1.1" fill="currentColor"/><circle cx="15" cy="7.5" r="1.1" fill="currentColor"/></svg></button>
       <div class="layouts" title="Dividir a tela (Ctrl+1 a Ctrl+4)">
         <button class="lay" data-n="1" title="1 painel"><i style="grid-template-columns:1fr"><b></b></i></button>
         <button class="lay" data-n="2" title="2 painéis"><i style="grid-template-columns:1fr 1fr"><b></b><b></b></i></button>
@@ -462,6 +468,7 @@
   <script src="node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
   <script src="node_modules/@xterm/addon-web-links/lib/addon-web-links.js"></script>
   <script src="i18n.js"></script>
+  <script src="temas.js"></script>
   <script src="letreiro.js"></script>
   <script src="renderer.js"></script>
 </body>

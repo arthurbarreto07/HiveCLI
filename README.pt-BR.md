@@ -74,6 +74,9 @@ Encaixe o app Claude Desktop de verdade num painel, com ferramentas, arquivos e 
 ### ☁️ Remote Control e nuvem
 Abra sessões com Remote Control ou traga uma sessão da nuvem para o seu PC com um clique. O Codex CLI também funciona.
 
+### 🎨 Temas
+Hive, Dracula, Escuro, One Dark, Tokyo Night, Catppuccin, Nord, Gruvbox, GitHub Dark e Solarized. Passe o mouse para ver a prévia e clique para aplicar: a interface inteira e todos os terminais abertos trocam na hora.
+
 ### 🌐 Português e inglês
 A interface segue o idioma do Windows, ou escolha você mesmo com `idiomaApp`.
 
@@ -91,6 +94,8 @@ A interface segue o idioma do Windows, ou escolha você mesmo com `idiomaApp`.
 <td width="50%"><img src="docs/destaque-uso-pt.png" alt="Seu limite do plano sempre à vista"/></td>
 </tr>
 </table>
+
+<img src="docs/temas.png" alt="Temas: Dracula, Tokyo Night, Nord, Gruvbox"/>
 
 <img src="docs/tela.png" alt="Quatro sessões em grade 2×2"/>
 <p align="center"><sub>Quatro agentes, quatro status: trabalhando, finalizado, finalizado e esperando permissão.</sub></p>
@@ -211,6 +216,7 @@ Os padrões ficam no [`config.json`](config.json). Para mudar algo, crie um `con
 | `argumentos` | Opções extras passadas para o `claude` |
 | `idiomaApp` | Idioma da interface: `auto` (segue o Windows), `pt` ou `en` |
 | `idioma` | Idioma em que o Claude responde (`auto` acompanha a interface) |
+| `visual` | Tema padrão (`hive`, `dracula`, `escuro`, `onedark`, `tokyonight`, `catppuccin`, `nord`, `gruvbox`, `github`, `solarized`). O botão 🎨 tem prioridade |
 | `corDestaque` | Cor de destaque da interface |
 | `tema` | Cores do terminal |
 | `fonte`, `tamanhoFonte` | Fonte do terminal |

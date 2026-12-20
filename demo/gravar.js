@@ -35,5 +35,12 @@ module.exports = async function gravar(win, pasta) {
   })()`).catch(() => {});
   await dormir(1000);
   await print('tela-uso.png');
+  // menu de temas aberto, com prévia do Dracula (só pra conferência; não vai pro README)
+  if (process.env.HIVE_GRAVAR_MENU) {
+    await win.webContents.executeJavaScript(`document.getElementById('usoPop').hidden = true; document.getElementById('temaBtn').click();
+      setTimeout(() => document.querySelectorAll('.menu-ctx button')[1]?.dispatchEvent(new MouseEvent('mouseenter')), 300);`).catch(() => {});
+    await dormir(1200);
+    await print('menu-tema.png');
+  }
   app.quit();
 };

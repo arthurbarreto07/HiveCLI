@@ -74,6 +74,9 @@ Dock the real Claude Desktop app into a pane, with its tools, files and extensio
 ### ☁️ Remote Control & cloud
 Start sessions with Remote Control, or pull a cloud session to your machine with one click. Codex CLI works too.
 
+### 🎨 Themes
+Hive, Dracula, Dark, One Dark, Tokyo Night, Catppuccin, Nord, Gruvbox, GitHub Dark and Solarized. Hover to preview, click to apply: the whole UI and every open terminal switch instantly.
+
 ### 🌐 English & Português
 The interface follows your Windows language, or set it yourself with `idiomaApp`.
 
@@ -91,6 +94,8 @@ The interface follows your Windows language, or set it yourself with `idiomaApp`
 <td width="50%"><img src="docs/destaque-uso-en.png" alt="Your plan limits always in sight"/></td>
 </tr>
 </table>
+
+<img src="docs/temas.png" alt="Themes: Dracula, Tokyo Night, Nord, Gruvbox"/>
 
 <img src="docs/tela-en.png" alt="Four sessions in a 2×2 grid"/>
 <p align="center"><sub>Four agents, four statuses: working, finished, finished, waiting for permission.</sub></p>
@@ -211,6 +216,7 @@ Defaults live in [`config.json`](config.json). Put your own overrides in a `conf
 | `argumentos` | Extra flags passed to `claude` |
 | `idiomaApp` | Interface language: `auto` (follows Windows), `en` or `pt` |
 | `idioma` | Language Claude answers in (`auto` follows the interface) |
+| `visual` | Default theme (`hive`, `dracula`, `escuro`, `onedark`, `tokyonight`, `catppuccin`, `nord`, `gruvbox`, `github`, `solarized`). The 🎨 button overrides it |
 | `corDestaque` | Accent color of the whole UI |
 | `tema` | Terminal color palette |
 | `fonte`, `tamanhoFonte` | Terminal font |

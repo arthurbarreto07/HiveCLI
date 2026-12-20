@@ -15,7 +15,8 @@ const DADOS = path.join(BASE, 'dados');
 fs.rmSync(BASE, { recursive: true, force: true });
 
 const EN = process.argv.includes('--en');
-const SUF = EN ? '-en' : '';
+const TEMA = process.argv.includes('--tema') ? process.argv[process.argv.indexOf('--tema') + 1] : null; // ex.: --tema dracula
+const SUF = (EN ? '-en' : '') + (process.argv.includes('--tema') ? '-' + process.argv[process.argv.indexOf('--tema') + 1] : '');
 const agora = Date.now();
 const H = 3600e3;
 const TITULOS_EN = {
@@ -77,7 +78,7 @@ fs.writeFileSync(path.join(DADOS, 'workspace.json'), JSON.stringify({
 // config do demo: o "claude" vira o agente de demonstração
 const cmd = path.join(__dirname, 'agente-demo.cmd');
 fs.writeFileSync(path.join(BASE, 'config.demo.json'), JSON.stringify({
-  comando: cmd, argumentos: [], pastaInicial: path.join(CASA, 'dev'), idioma: EN ? 'english' : 'portuguese', idiomaApp: EN ? 'en' : 'pt',
+  comando: cmd, argumentos: [], pastaInicial: path.join(CASA, 'dev'), idioma: EN ? 'english' : 'portuguese', idiomaApp: EN ? 'en' : 'pt', ...(TEMA ? { visual: TEMA } : {}),
 }));
 
 const gravar = process.argv.includes('--gravar');
@@ -100,9 +101,9 @@ filho.on('exit', (code) => {
   fs.mkdirSync(docs, { recursive: true });
   for (const f of fs.readdirSync(g).filter((x) => x.endsWith('.png') && !x.startsWith('q'))) fs.copyFileSync(path.join(g, f), path.join(docs, f.replace('.png', SUF + '.png')));
   // GIF animado a partir dos quadros (se tiver ffmpeg)
-  const gif = require('child_process').spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '10', '-i', path.join(g, 'q%04d.png'),
+  const gif = TEMA ? { status: 1 } : require('child_process').spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '10', '-i', path.join(g, 'q%04d.png'),
     '-vf', 'scale=1200:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle',
     '-loop', '0', path.join(docs, `demo${SUF}.gif`)], { stdio: 'inherit' });
-  console.log('prints copiados pra docs/' + (gif.status === 0 ? ` (+ demo${SUF}.gif)` : ' (GIF não gerado: instale o ffmpeg)'));
+  console.log('prints copiados pra docs/' + (gif.status === 0 ? ` (+ demo${SUF}.gif)` : TEMA ? '' : ' (GIF não gerado: instale o ffmpeg)'));
   process.exit(code || 0);
 });

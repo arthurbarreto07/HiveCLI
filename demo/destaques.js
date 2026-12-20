@@ -77,3 +77,18 @@ for (const [lang, textos] of Object.entries(TEXTOS)) {
     console.log('ok', path.basename(png));
   }
 }
+
+// vitrine dos temas: grade 2x2 com os prints gravados com --tema (docs/tela-<tema>.png)
+const TEMAS_VITRINE = [['dracula', 'Dracula'], ['tokyonight', 'Tokyo Night'], ['nord', 'Nord'], ['gruvbox', 'Gruvbox']];
+if (TEMAS_VITRINE.every(([id]) => fs.existsSync(path.join(DOCS, `tela-${id}.png`)))) {
+  const html = path.join(TMP, 'temas.html');
+  fs.writeFileSync(html, `<!doctype html><meta charset="utf-8"><style>${base}
+  .grade { position: absolute; inset: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  figure { margin: 0; } .shot { width: 100%; aspect-ratio: 1600 / 920; background-size: cover; }
+  figcaption { margin-top: 12px; font-family: M; font-size: 17px; letter-spacing: .1em; color: #8b949e; text-transform: uppercase; }
+  </style><div class="grade">${TEMAS_VITRINE.map(([id, nome]) => `<figure><div class="shot" style="background-image:url('${url(`tela-${id}.png`)}')"></div><figcaption>${nome}</figcaption></figure>`).join('')}</div>`);
+  const png = path.join(DOCS, 'temas.png');
+  execFileSync(EDGE, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files',
+    `--window-size=${W},1080`, '--virtual-time-budget=4000', `--screenshot=${png}`, 'file:///' + html.replace(/\\/g, '/')], { stdio: 'ignore' });
+  console.log('ok temas.png');
+}
