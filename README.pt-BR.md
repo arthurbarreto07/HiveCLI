@@ -110,9 +110,21 @@ A interface segue o idioma do Windows, ou escolha você mesmo com `idiomaApp`.
 
 > **Você precisa de:** Windows 10 ou 11 e um plano do Claude (Pro, Max, Team ou Enterprise) ou uma chave da API da Anthropic.
 
-Abra o **PowerShell** (aperte <kbd>Win</kbd>, digite `powershell` e aperte <kbd>Enter</kbd>) e siga os passos. Cada passo diz como conferir se deu certo.
+### ⚡ Em uma linha
 
-### Passo 1 · Instale as ferramentas (pule o que você já tem)
+Abra o **PowerShell** (aperte <kbd>Win</kbd>, digite `powershell` e aperte <kbd>Enter</kbd>) e cole:
+
+```powershell
+irm https://raw.githubusercontent.com/arthurbarreto07/HiveCLI/main/install.ps1 | iex
+```
+
+Ele instala o que faltar (Node.js, Git, Claude Code), baixa o Hive CLI em `~\HiveCLI`, deixa tudo pronto e cria o atalho **Hive CLI**. Rode de novo quando quiser atualizar.
+
+### 🛠️ Ou passo a passo
+
+Prefere ver cada etapa? Siga os passos abaixo. Cada um diz como conferir se deu certo.
+
+#### Passo 1 · Instale as ferramentas (pule o que você já tem)
 
 | Ferramenta | Para ver se já tem | Se não tiver, rode |
 |---|---|---|
@@ -130,7 +142,7 @@ claude
 
 Quando aparecer o campo de digitação do Claude, o login está feito. Digite `/exit` para sair.
 
-### Passo 2 · Baixe o Hive CLI
+#### Passo 2 · Baixe o Hive CLI
 
 ```powershell
 cd $HOME
@@ -140,7 +152,7 @@ cd HiveCLI
 
 <sub>Sem Git? Clique no botão verde <b>Code</b> nesta página → <b>Download ZIP</b>, descompacte e abra o PowerShell dentro da pasta.</sub>
 
-### Passo 3 · Instale
+#### Passo 3 · Instale
 
 ```powershell
 npm install
@@ -148,7 +160,7 @@ npm install
 
 Leva cerca de um minuto (ele baixa o Electron). Algumas linhas amarelas de `warn` são normais.
 
-### Passo 4 · Crie o atalho
+#### Passo 4 · Crie o atalho
 
 ```powershell
 npm run atalho
@@ -156,7 +168,7 @@ npm run atalho
 
 Aparece um ícone **Hive CLI** na Área de Trabalho e no Menu Iniciar.
 
-### Passo 5 · Abra 🎉
+#### Passo 5 · Abra 🎉
 
 Dê dois cliques em **Hive CLI**. Aperte <kbd>Ctrl</kbd>+<kbd>T</kbd> para abrir uma sessão nova e use os botões de layout no topo para dividir a tela.
 

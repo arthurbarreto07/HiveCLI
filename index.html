@@ -28,7 +28,20 @@
   .rc-btn {
     font-size: 11px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
     border: 1px solid var(--linha); background: transparent; color: var(--fraco);
+    /* nunca quebra linha: em janela estreita encolhe (e o título da sessão cede espaço antes) */
+    white-space: nowrap; flex: none; max-width: 190px; overflow: hidden; text-overflow: ellipsis;
   }
+  .marca { flex: 1 1 auto; overflow: hidden; }
+  .acoes-topo { flex: none; }
+  /* janela estreita: o botão vira só um indicador (anel = desligado, bolinha verde = ligado); o texto fica na dica */
+  @media (max-width: 980px) {
+    .acoes-topo .rc-btn, .acoes-topo .rc-btn.ligado { position: relative; width: 26px; height: 22px; max-width: none; padding: 0; color: transparent; }
+    .acoes-topo .rc-btn::before { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px;
+      border-radius: 50%; border: 2px solid var(--fraco); box-sizing: border-box; }
+    .acoes-topo .rc-btn:hover::before { border-color: var(--destaque); }
+    .acoes-topo .rc-btn.ligado::before { background: #3fb950; border-color: #3fb950; box-shadow: 0 0 6px #3fb95099; }
+  }
+  @media (max-width: 760px) { .acoes-topo .layouts { display: none; } }
   .rc-btn:hover { border-color: var(--destaque); color: var(--destaque); }
   .rc-btn.ligado { border-color: #3fb950; color: #3fb950; background: #3fb95014; cursor: default; }
   .botoes { display: flex; height: 100%; }

@@ -110,9 +110,21 @@ The interface follows your Windows language, or set it yourself with `idiomaApp`
 
 > **You need:** Windows 10 or 11 and a Claude plan (Pro, Max, Team or Enterprise) or an Anthropic API key.
 
-Open **PowerShell** (press <kbd>Win</kbd>, type `powershell`, press <kbd>Enter</kbd>) and follow the steps. Each step tells you how to check it worked.
+### ⚡ One line
 
-### Step 1 · Install the tools (skip what you already have)
+Open **PowerShell** (press <kbd>Win</kbd>, type `powershell`, press <kbd>Enter</kbd>) and paste:
+
+```powershell
+irm https://raw.githubusercontent.com/arthurbarreto07/HiveCLI/main/install.ps1 | iex
+```
+
+It installs whatever is missing (Node.js, Git, Claude Code), downloads Hive CLI to `~\HiveCLI`, sets everything up and creates the **Hive CLI** shortcut. Run it again anytime to update.
+
+### 🛠️ Or step by step
+
+Prefer to see every step? Follow along below. Each step tells you how to check it worked.
+
+#### Step 1 · Install the tools (skip what you already have)
 
 | Tool | Check if you have it | If you don't, run |
 |---|---|---|
@@ -130,7 +142,7 @@ claude
 
 When it shows the Claude prompt, you're logged in. Type `/exit` to leave.
 
-### Step 2 · Download Hive CLI
+#### Step 2 · Download Hive CLI
 
 ```powershell
 cd $HOME
@@ -140,7 +152,7 @@ cd HiveCLI
 
 <sub>No Git? Click the green <b>Code</b> button on this page → <b>Download ZIP</b>, unzip it, and open PowerShell inside the folder.</sub>
 
-### Step 3 · Install
+#### Step 3 · Install
 
 ```powershell
 npm install
@@ -148,7 +160,7 @@ npm install
 
 Takes about a minute (it downloads Electron). Some yellow `warn` lines are normal.
 
-### Step 4 · Create the desktop shortcut
+#### Step 4 · Create the desktop shortcut
 
 ```powershell
 npm run atalho
@@ -156,7 +168,7 @@ npm run atalho
 
 A **Hive CLI** icon appears on your Desktop and in the Start menu.
 
-### Step 5 · Open it 🎉
+#### Step 5 · Open it 🎉
 
 Double-click **Hive CLI**. Press <kbd>Ctrl</kbd>+<kbd>T</kbd> for a new session and use the layout buttons at the top to split the screen.
 
