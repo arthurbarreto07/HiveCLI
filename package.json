@@ -5,6 +5,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "atalho": "node scripts/criar-atalho.js",
     "demo": "node demo/rodar-demo.js"
   },
   "keywords": [
@@ -21,7 +22,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/arthurbarreto07/nexus-cli.git"
+    "url": "https://github.com/arthurbarreto07/NexusCLI.git"
   },
   "dependencies": {
     "@xterm/addon-fit": "^0.10.0",
@@ -32,5 +33,6 @@
   },
   "devDependencies": {
     "electron": "^33.0.0"
-  }
+  },
+  "homepage": "https://github.com/arthurbarreto07/NexusCLI#readme"
 }
