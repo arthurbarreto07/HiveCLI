@@ -1,0 +1,34 @@
+// Só no modo demo com NEXUS_GRAVAR: tira os prints e os quadros do GIF da própria janela.
+const fs = require('fs');
+const path = require('path');
+
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+
+module.exports = async function gravar(win, pasta) {
+  fs.mkdirSync(pasta, { recursive: true });
+  const { app } = require('electron');
+  await new Promise((r) => win.webContents.once('did-finish-load', r));
+  win.setContentSize(1600, 920);
+  win.center();
+  const print = async (nome) => fs.writeFileSync(path.join(pasta, nome), (await win.webContents.capturePage()).toPNG());
+
+  // quadros do GIF: o começo, com as sessões digitando e mudando de status
+  await dormir(1500);
+  for (let i = 0; i < 150; i++) {
+    const t = Date.now();
+    await print(`q${String(i).padStart(4, '0')}.png`);
+    await dormir(Math.max(0, 100 - (Date.now() - t)));
+  }
+  await dormir(3000);
+  await print('tela.png');
+
+  // projeto aberto
+  await win.webContents.executeJavaScript(`document.querySelector('.projeto')?.click()`).catch(() => {});
+  await dormir(1000);
+  await print('tela-projetos.png');
+  // popover de uso
+  await win.webContents.executeJavaScript(`document.querySelector('.uso')?.click()`).catch(() => {});
+  await dormir(1000);
+  await print('tela-uso.png');
+  app.quit();
+};

@@ -1,0 +1,58 @@
+{
+  "a1f3c2d4-0001-4000-8000-000000000001": {
+    "pasta": "~/dev/acme-saas",
+    "pedido": "refatora o middleware de auth pra usar JWT com refresh token",
+    "passos": [
+      { "girando": "Lendo o projeto", "seg": 1.2, "ferramenta": "Read", "alvo": "src/middleware/auth.ts", "saida": ["Read 142 lines"] },
+      { "girando": "Planejando", "seg": 1.6, "texto": "Vou trocar a sessão em memória por JWT curto + refresh token rotativo." },
+      { "girando": "Editando", "seg": 1.5, "ferramenta": "Update", "alvo": "src/middleware/auth.ts", "saida": ["Updated with 3 additions and 2 removals"], "mais": ["const payload = verifyAccess(token)", "if (expired) return rotateRefresh(req)"], "menos": ["const user = sessions.get(sid)"] }
+    ],
+    "fim": "trabalhando",
+    "loop": [
+      { "girando": "Rodando testes", "ferramenta": "Bash", "alvo": "npm test -- auth", "saida": ["✓ 38 passed (2.1s)"] },
+      { "girando": "Revisando", "ferramenta": "Grep", "alvo": "\"sessions.get\"", "saida": ["Found 4 matches"] }
+    ]
+  },
+  "a1f3c2d4-0002-4000-8000-000000000002": {
+    "pasta": "~/dev/acme-saas",
+    "atraso": 600,
+    "pedido": "cria a landing page com hero animado em 3D",
+    "passos": [
+      { "girando": "Criando", "seg": 1.4, "ferramenta": "Write", "alvo": "app/page.tsx", "saida": ["Wrote 186 lines"] },
+      { "girando": "Estilizando", "seg": 1.2, "ferramenta": "Write", "alvo": "app/hero.css", "saida": ["Wrote 94 lines"] }
+    ],
+    "fim": "pronto",
+    "tempo": "1m 52s",
+    "resposta": "Landing pronta: hero com cena 3D, CTA e seção de preços. Rodando em localhost:3000."
+  },
+  "a1f3c2d4-0003-4000-8000-000000000003": {
+    "pasta": "~/dev/app-mobile",
+    "atraso": 1200,
+    "pedido": "os testes de pagamento tão falhando às vezes, corrige",
+    "passos": [
+      { "girando": "Investigando", "seg": 1.6, "ferramenta": "Bash", "alvo": "npm test -- payments --repeat 20", "saida": ["✗ 3 of 20 runs failed: timeout"] },
+      { "girando": "Corrigindo", "seg": 1.4, "ferramenta": "Update", "alvo": "tests/payments.test.ts", "saida": ["Updated with 1 addition and 1 removal"], "mais": ["await vi.runAllTimersAsync()"], "menos": ["await sleep(200)"] }
+    ],
+    "fim": "pronto",
+    "tempo": "3m 05s",
+    "resposta": "Era um sleep fixo disputando com o timer falso. 20 de 20 execuções passando."
+  },
+  "a1f3c2d4-0004-4000-8000-000000000004": {
+    "pasta": "~/dev/infra",
+    "atraso": 300,
+    "pedido": "migra o banco pro Postgres 17 sem downtime",
+    "passos": [
+      { "girando": "Analisando", "seg": 1.8, "ferramenta": "Read", "alvo": "infra/db/schema.sql", "saida": ["Read 412 lines"] },
+      { "girando": "Planejando", "seg": 1.4, "texto": "Plano: réplica lógica → sincroniza → troca a conexão. Preciso subir a réplica." }
+    ],
+    "fim": "esperando",
+    "comando": "docker compose up -d pg17-replica"
+  },
+  "nova": {
+    "pasta": "~/dev",
+    "pedido": "oi",
+    "passos": [],
+    "fim": "pronto",
+    "resposta": "Oi! No que vamos trabalhar hoje?"
+  }
+}
