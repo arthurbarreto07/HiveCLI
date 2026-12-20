@@ -305,7 +305,7 @@ Ele se preenche depois da primeira resposta do Claude em qualquer sessão do Hiv
 
 ## 🤝 Contribuir
 
-Issues e pull requests são bem-vindos! Se o Hive CLI melhorou seu dia com o Claude Code, **uma ⭐ ajuda muito**: é assim que outras pessoas encontram o projeto.
+Issues e pull requests são bem-vindos! Comece pelo [guia de contribuição](CONTRIBUTING.md) (aceita PT) e pelas issues [`good first issue`](https://github.com/arthurbarreto07/HiveCLI/labels/good%20first%20issue), ou mande um oi nas [Discussions](https://github.com/arthurbarreto07/HiveCLI/discussions). Se o Hive CLI melhorou seu dia com o Claude Code, **uma ⭐ ajuda muito**: é assim que outras pessoas encontram o projeto.
 
 <div align="center">
 

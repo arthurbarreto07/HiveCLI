@@ -305,7 +305,7 @@ It fills in after the first answer Claude gives in any Hive CLI session.
 
 ## 🤝 Contributing
 
-Issues and pull requests are welcome! If Hive CLI makes your day with Claude Code better, **a ⭐ helps a lot** — it's how other people find the project.
+Issues and pull requests are welcome! Start with the [contributing guide](CONTRIBUTING.md) and the [`good first issue`](https://github.com/arthurbarreto07/HiveCLI/labels/good%20first%20issue) list, or say hi in [Discussions](https://github.com/arthurbarreto07/HiveCLI/discussions). If Hive CLI makes your day with Claude Code better, **a ⭐ helps a lot** — it's how other people find the project.
 
 <div align="center">
 
