@@ -7,7 +7,9 @@ const os = require('os');
 
 const args = process.argv.slice(2);
 const sid = args[args.indexOf('--resume') + 1] || 'nova';
-const ROTEIROS = require('./roteiros.json');
+const EN = process.env.NEXUS_IDIOMA === 'en';
+const ROTEIROS = require(EN ? './roteiros-en.json' : './roteiros.json');
+const tx = (pt, en) => (EN ? en : pt);
 const r = ROTEIROS[sid] || ROTEIROS.nova;
 
 const E = '\x1b[';
@@ -88,28 +90,28 @@ async function passo(p) {
   await digitar(r.pedido, 22);
   linha(); linha();
   status('busy');
-  for (const p of r.passos) { await girar(p.girando || 'Pensando', p.seg || 1.4); await passo(p); }
+  for (const p of r.passos) { await girar(p.girando || tx('Pensando', 'Thinking'), p.seg || 1.4); await passo(p); }
 
   if (r.fim === 'pronto') {
-    await girar('Finalizando', 1);
+    await girar(tx('Finalizando', 'Wrapping up'), 1);
     await passo({ texto: r.resposta });
-    linha(`${c.cinza}✻ Trabalhou por ${r.tempo || '2m 14s'}${c.rst}`);
+    linha(`${c.cinza}✻ ${tx('Trabalhou por', 'Worked for')} ${r.tempo || '2m 14s'}${c.rst}`);
     registrarFinal(r.resposta);
     status('idle');
   } else if (r.fim === 'esperando') {
-    linha(`${c.amarelo}╭─ Permissão ──────────────────────────────────╮${c.rst}`);
-    linha(`${c.amarelo}│${c.rst} Rodar ${c.b}${r.comando}${c.rst}?`);
-    linha(`${c.amarelo}│${c.rst}  ${c.laranja}❯ 1. Sim${c.rst}`);
-    linha(`${c.amarelo}│${c.rst}    2. Sim, e não perguntar de novo`);
-    linha(`${c.amarelo}│${c.rst}    3. Não`);
+    linha(`${c.amarelo}╭─ ${tx('Permissão', 'Permission')} ${'─'.repeat(34)}╮${c.rst}`);
+    linha(`${c.amarelo}│${c.rst} ${tx('Rodar', 'Run')} ${c.b}${r.comando}${c.rst}?`);
+    linha(`${c.amarelo}│${c.rst}  ${c.laranja}❯ 1. ${tx('Sim', 'Yes')}${c.rst}`);
+    linha(`${c.amarelo}│${c.rst}    2. ${tx('Sim, e não perguntar de novo', "Yes, and don't ask again")}`);
+    linha(`${c.amarelo}│${c.rst}    3. ${tx('Não', 'No')}`);
     linha(`${c.amarelo}╰──────────────────────────────────────────────╯${c.rst}`);
     status('waiting');
   } else {
     // continua trabalhando pra sempre (fica amarelo no NEXUS)
     const extra = r.loop || [];
     for (let i = 0; ; i++) {
-      if (extra.length) { await girar(extra[i % extra.length].girando || 'Trabalhando', 4); await passo(extra[i % extra.length]); }
-      else await girar('Trabalhando', 10);
+      if (extra.length) { await girar(extra[i % extra.length].girando || tx('Trabalhando', 'Working'), 4); await passo(extra[i % extra.length]); }
+      else await girar(tx('Trabalhando', 'Working'), 10);
     }
   }
   process.stdin.setRawMode?.(true);

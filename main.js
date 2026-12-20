@@ -10,6 +10,18 @@ const config = (() => {
   // NEXUS_CONFIG aponta pra outro arquivo (ex.: o modo demo dos prints) em vez do config.local.json
   return { ...ler('config.json'), ...ler(process.env.NEXUS_CONFIG || 'config.local.json') };
 })();
+// idioma da interface (pt/en). "auto" segue o idioma do Windows; NEXUS_IDIOMA força (prints do README)
+let IDIOMA_APP = null;
+function idiomaApp() {
+  if (IDIOMA_APP) return IDIOMA_APP;
+  const pedido = process.env.NEXUS_IDIOMA || config.idiomaApp || 'auto';
+  const sistema = (() => { try { return app.getPreferredSystemLanguages?.()[0] || app.getLocale(); } catch { return 'en'; } })();
+  IDIOMA_APP = pedido === 'auto' ? (/^pt/i.test(sistema) ? 'pt' : 'en') : (pedido === 'pt' ? 'pt' : 'en');
+  return IDIOMA_APP;
+}
+const EN = () => idiomaApp() === 'en';
+// idioma das respostas do Claude: "auto" acompanha a interface
+const idiomaRespostas = () => (!config.idioma || config.idioma === 'auto' ? (EN() ? 'english' : 'portuguese') : config.idioma);
 const PASTA_PROJETOS = path.join(os.homedir(), '.claude', 'projects');
 // dados do NEXUS (projetos, workspace, nomes) sempre na mesma pasta, mesmo que o nome do pacote mude
 if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', path.join(app.getPath('appData'), 'meu-terminal'));
@@ -54,12 +66,13 @@ function abrirSessao({ agente = 'claude', cwd, resumeId, fork, teleport, remoteC
   const pasta = cwd && fs.existsSync(cwd) ? cwd : (fs.existsSync(config.pastaInicial) ? config.pastaInicial : os.homedir());
   const args = [...ag.argumentos];
   if (agente === 'claude') {
-    if (config.idioma) {
+    {
       // respostas sempre no idioma escolhido (os textos fixos da interface do Claude Code não têm tradução)
       // status line própria: além do texto, grava os limites de uso pro anel da barra lateral
+      const idioma = idiomaRespostas();
       const statusLine = { type: 'command', command: `node "${path.join(__dirname, 'statusline.js').replace(/\\/g, '/')}" "${ARQ_USO_SL().replace(/\\/g, '/')}"` };
-      args.push('--settings', JSON.stringify({ language: config.idioma, statusLine }));
-      args.push('--append-system-prompt', `Sempre responda em ${config.idioma === 'portuguese' ? 'português do Brasil' : config.idioma}.`);
+      args.push('--settings', JSON.stringify({ language: idioma, statusLine }));
+      args.push('--append-system-prompt', idioma === 'portuguese' ? 'Sempre responda em português do Brasil.' : `Always answer in ${idioma}.`);
     }
     if (resumeId) args.push('--resume', resumeId);
     if (resumeId && fork) args.push('--fork-session');
@@ -185,7 +198,7 @@ function renomear(sessionId, nome) {
 
 async function apagar(sessionId, titulo) {
   if (!sessionId) {
-    await dialog.showMessageBox(win, { type: 'info', message: 'Essa sessão ainda não tem conversa salva.', detail: 'Mande pelo menos uma mensagem nela, ou só feche.' });
+    await dialog.showMessageBox(win, { type: 'info', message: (EN() ? 'This session has no saved conversation yet.' : 'Essa sessão ainda não tem conversa salva.'), detail: (EN() ? 'Send at least one message in it, or just close it.' : 'Mande pelo menos uma mensagem nela, ou só feche.') });
     return false;
   }
   // espera até 3s caso a sessão tenha acabado de ser fechada
@@ -195,34 +208,36 @@ async function apagar(sessionId, titulo) {
   const aberta = listarAtivas().find((a) => a.sessionId === sessionId);
   if (aberta) {
     // está rodando em outro lugar: oferece encerrar o processo e apagar
-    const onde = { desktop: 'no Claude Desktop', vscode: 'no VS Code', cli: 'em outro terminal', nexus: 'aqui no NEXUS' }[aberta.origem] || 'em outro lugar';
+    const onde = EN()
+      ? ({ desktop: 'in Claude Desktop', vscode: 'in VS Code', cli: 'in another terminal', nexus: 'here in NEXUS' }[aberta.origem] || 'somewhere else')
+      : ({ desktop: 'no Claude Desktop', vscode: 'no VS Code', cli: 'em outro terminal', nexus: 'aqui no NEXUS' }[aberta.origem] || 'em outro lugar');
     const r = await dialog.showMessageBox(win, {
       type: 'warning',
-      buttons: ['Encerrar e mover pra Lixeira', 'Cancelar'],
+      buttons: (EN() ? ['End it and move to Recycle Bin', 'Cancel'] : ['Encerrar e mover pra Lixeira', 'Cancelar']),
       defaultId: 1, cancelId: 1,
-      message: `Apagar "${titulo}"?`,
-      detail: `Ela está rodando ${onde}. O NEXUS vai encerrar ela lá e mandar a conversa pra Lixeira do Windows (dá pra restaurar de lá).`,
+      message: EN() ? `Delete "${titulo}"?` : `Apagar "${titulo}"?`,
+      detail: EN() ? `It is running ${onde}. NEXUS will end it there and send the conversation to the Windows Recycle Bin (you can restore it from there).` : `Ela está rodando ${onde}. O NEXUS vai encerrar ela lá e mandar a conversa pra Lixeira do Windows (dá pra restaurar de lá).`,
     });
     if (r.response !== 0) return false;
     try { process.kill(aberta.pid); } catch {}
     for (let i = 0; i < 25 && processoVivo(aberta.pid); i++) await new Promise((res) => setTimeout(res, 200));
     if (processoVivo(aberta.pid)) {
-      await dialog.showMessageBox(win, { type: 'error', message: 'Não consegui encerrar a sessão.', detail: `Feche ela ${onde} e tente de novo.` });
+      await dialog.showMessageBox(win, { type: 'error', message: (EN() ? 'Could not end the session.' : 'Não consegui encerrar a sessão.'), detail: EN() ? `Close it ${onde} and try again.` : `Feche ela ${onde} e tente de novo.` });
       return false;
     }
   }
   const arq = arquivoDaSessao(sessionId);
   if (!arq) {
-    await dialog.showMessageBox(win, { type: 'info', message: 'Não achei o arquivo dessa conversa.', detail: 'Ela pode já ter sido apagada.' });
+    await dialog.showMessageBox(win, { type: 'info', message: (EN() ? 'Could not find this conversation file.' : 'Não achei o arquivo dessa conversa.'), detail: (EN() ? 'It may have been deleted already.' : 'Ela pode já ter sido apagada.') });
     return 'sumiu';
   }
   if (!aberta) {
     const r = await dialog.showMessageBox(win, {
       type: 'warning',
-      buttons: ['Mover pra Lixeira', 'Cancelar'],
+      buttons: (EN() ? ['Move to Recycle Bin', 'Cancel'] : ['Mover pra Lixeira', 'Cancelar']),
       defaultId: 1, cancelId: 1,
-      message: `Apagar "${titulo}"?`,
-      detail: 'A conversa vai pra Lixeira do Windows (dá pra restaurar de lá).',
+      message: EN() ? `Delete "${titulo}"?` : `Apagar "${titulo}"?`,
+      detail: (EN() ? 'The conversation goes to the Windows Recycle Bin (you can restore it from there).' : 'A conversa vai pra Lixeira do Windows (dá pra restaurar de lá).'),
     });
     if (r.response !== 0) return false;
   }
@@ -232,7 +247,7 @@ async function apagar(sessionId, titulo) {
     const pastaExtra = arq.replace(/\.jsonl$/, '');
     if (fs.existsSync(pastaExtra)) await shell.trashItem(pastaExtra).catch(() => {});
   } catch (e) {
-    await dialog.showMessageBox(win, { type: 'error', message: 'Não consegui apagar.', detail: `${e.message}\n\nArquivo: ${arq}` });
+    await dialog.showMessageBox(win, { type: 'error', message: (EN() ? 'Could not delete it.' : 'Não consegui apagar.'), detail: `${e.message}\n\n${EN() ? 'File' : 'Arquivo'}: ${arq}` });
     return false;
   }
   const ap = lerApelidos(); delete ap[sessionId]; salvarApelidos(ap);
@@ -329,8 +344,11 @@ function gerarTitulo(sessionId, arquivo) {
   if (Date.now() - (tentouTitulo.get(sessionId) || 0) < 600000) return;
   tentouTitulo.set(sessionId, Date.now());
   gerando.add(sessionId);
-  const prompt = 'Dê um título curto (2 a 6 palavras, português do Brasil, sem aspas, sem ponto final) para uma conversa que começa assim:\n\n'
-    + msgs.map((m) => '- ' + m).join('\n') + '\n\nResponda só com o título.';
+  const prompt = EN()
+    ? 'Give a short title (2 to 6 words, English, no quotes, no final period) for a conversation that starts like this:\n\n'
+      + msgs.map((m) => '- ' + m).join('\n') + '\n\nReply with the title only.'
+    : 'Dê um título curto (2 a 6 palavras, português do Brasil, sem aspas, sem ponto final) para uma conversa que começa assim:\n\n'
+      + msgs.map((m) => '- ' + m).join('\n') + '\n\nResponda só com o título.';
   let saida = '';
   let filho;
   try {
@@ -469,7 +487,7 @@ function criarJanela() {
     },
   });
   if (process.env.NEXUS_GRAVAR) require('./demo/gravar')(win, process.env.NEXUS_GRAVAR); // prints do README
-  win.loadFile('index.html');
+  win.loadFile('index.html', { query: { lang: idiomaApp() } });
   win.on('close', () => { try { embutir?.soltar(); } catch {} });
   // o Desktop é uma janela à parte: acompanha o NEXUS quando ele anda ou muda de tamanho
   for (const ev of ['move', 'resize', 'maximize', 'unmaximize', 'restore']) win.on(ev, () => { try { aplicarPosDesktop(); } catch {} });
@@ -503,7 +521,7 @@ ipcMain.handle('apagar', (_e, { sessionId, titulo }) => apagar(sessionId, titulo
 ipcMain.handle('projetos', () => lerProjetos());
 ipcMain.handle('projetos:salvar', (_e, lista) => salvarProjetos(lista));
 ipcMain.handle('confirmar', async (_e, { mensagem, detalhe, botao }) => {
-  const r = await dialog.showMessageBox(win, { type: 'warning', buttons: [botao || 'OK', 'Cancelar'], defaultId: 1, cancelId: 1, message: mensagem, detail: detalhe || '' });
+  const r = await dialog.showMessageBox(win, { type: 'warning', buttons: [botao || 'OK', EN() ? 'Cancel' : 'Cancelar'], defaultId: 1, cancelId: 1, message: mensagem, detail: detalhe || '' });
   return r.response === 0;
 });
 // workspace: o que estava aberto quando o NEXUS fechou (pra oferecer restaurar na próxima abertura)
@@ -625,7 +643,7 @@ ipcMain.on('notificar', (_e, { titulo, corpo, id }) => {
 
 // ícone do projeto: escolhe uma imagem e devolve como data URL (o renderer reduz pra 96px)
 ipcMain.handle('escolherImagem', async () => {
-  const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: 'Imagens', extensions: ['png', 'jpg', 'jpeg', 'jfif', 'webp', 'gif', 'bmp', 'avif', 'ico', 'svg'] }] });
+  const r = await dialog.showOpenDialog(win, { properties: ['openFile'], filters: [{ name: EN() ? 'Images' : 'Imagens', extensions: ['png', 'jpg', 'jpeg', 'jfif', 'webp', 'gif', 'bmp', 'avif', 'ico', 'svg'] }] });
   if (r.canceled) return null;
   const f = r.filePaths[0];
   const ext = path.extname(f).slice(1).toLowerCase();

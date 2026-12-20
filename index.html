@@ -270,6 +270,44 @@
   }
   .mic-btn:hover { border-color: var(--destaque); color: var(--destaque); }
   .mic-btn.on { border-color: #ff5f56; color: #ff5f56; }
+  .mic-btn[hidden] { display: none; }
+
+  /* mascote de pixel nos cards (todas as animações têm período que divide 2,4 s; --fase vem do relógio) */
+  .masc { flex: none; overflow: visible; margin-left: 2px; image-rendering: pixelated; }
+  .masc * { transform-box: fill-box; animation-delay: var(--fase, 0ms); }
+  .masc .m-olhos { transform-origin: center; animation: m-pisca 2.4s steps(1) infinite; animation-delay: var(--fase, 0ms); }
+  .m-busy .m-braco-a { animation: m-tecla .3s steps(1) infinite; animation-delay: var(--fase, 0ms); }
+  .m-busy .m-braco-b { animation: m-tecla .3s steps(1) infinite reverse; animation-delay: var(--fase, 0ms); }
+  .m-busy .m-cod { transform-origin: left; animation: m-codigo 1.2s steps(4) infinite; animation-delay: var(--fase, 0ms); }
+  .m-busy .m-cod2 { animation-duration: .8s; }
+  .m-feito .m-corpo { animation: m-pulo .6s ease-in-out infinite alternate; animation-delay: var(--fase, 0ms); }
+  .m-feito .m-brilho { transform-origin: center; animation: m-brilha 1.2s ease-in-out infinite; animation-delay: var(--fase, 0ms); }
+  .m-waiting .m-aceno { transform-origin: bottom; animation: m-acena .6s ease-in-out infinite alternate; animation-delay: var(--fase, 0ms); }
+  .m-waiting .m-pergunta { animation: m-some 1.2s steps(1) infinite; animation-delay: var(--fase, 0ms); }
+  .m-idle .m-z { animation: m-sobe 2.4s ease-out infinite; animation-delay: var(--fase, 0ms); }
+  .m-idle .m-z2 { animation-delay: calc(var(--fase, 0ms) - 1.2s); }
+  .m-idle .m-corpo { transform-origin: bottom; animation: m-respira 2.4s ease-in-out infinite; animation-delay: var(--fase, 0ms); }
+  .m-starting .m-corpo { animation: m-some 1.2s ease-in-out infinite; animation-delay: var(--fase, 0ms); }
+  .m-morta { opacity: .6; }
+  @keyframes m-pisca { 0%, 92% { transform: scaleY(1); } 93%, 100% { transform: scaleY(.15); } }
+  @keyframes m-tecla { 0% { transform: translateY(0); } 50% { transform: translateY(.6px); } }
+  @keyframes m-codigo { from { transform: scaleX(.2); } to { transform: scaleX(1); } }
+  @keyframes m-pulo { from { transform: translateY(0); } to { transform: translateY(-1.6px); } }
+  @keyframes m-brilha { 0%, 100% { transform: scale(.4); opacity: .3; } 50% { transform: scale(1); opacity: 1; } }
+  @keyframes m-acena { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+  @keyframes m-some { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+  @keyframes m-sobe { 0% { transform: translate(0, 1px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(1.5px, -3px); opacity: 0; } }
+  @keyframes m-respira { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.96); } }
+  @media (prefers-reduced-motion: reduce) { .masc * { animation: none !important; } }
+  /* microfone de cada sessão: canto de baixo, perto do campo de digitação */
+  .mic-pane {
+    position: absolute; right: 14px; bottom: 10px; z-index: 3; width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer; color: var(--fraco);
+    background: #161a21; border: 1px solid #ffffff14; opacity: .55; transition: opacity .15s, color .15s, border-color .15s;
+  }
+  .painel:hover .mic-pane, .mic-pane:focus-visible { opacity: 1; }
+  .mic-pane:hover { color: var(--destaque); border-color: color-mix(in srgb, var(--destaque) 50%, transparent); }
+  .mic-pane.on { opacity: 1; color: #ff5f56; border-color: #ff5f5680; animation: pulsa 1.2s ease-in-out infinite; }
   .painel-web { position: fixed; display: none; z-index: 5; background: #fff; }
   .painel-web webview { width: 100%; height: 100%; display: flex; }
   .ag-web { color: #d2a8ff; }
@@ -365,7 +403,7 @@
         <button class="lay" data-n="3" title="3 painéis"><i style="grid-template-columns:1fr 1fr 1fr"><b></b><b></b><b></b></i></button>
         <button class="lay" data-n="4" title="4 painéis"><i style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr"><b></b><b></b><b></b><b></b></i></button>
       </div>
-      <button class="mic-btn" id="micBtn" title="Falar o prompt (ditado por voz do Windows, Win+H). Fale e depois aperte Enter pra enviar.">🎙 Falar</button>
+      <button class="mic-btn" id="micBtn" hidden></button>
       <button class="rc-btn" id="rcBtn" title="Liga o Remote Control na sessão atual (continua pelo celular / claude.ai)">◉ Remote Control</button>
       <div class="botoes">
         <button data-acao="min" title="Minimizar">&#x2014;</button>
@@ -410,6 +448,7 @@
   <script src="node_modules/@xterm/xterm/lib/xterm.js"></script>
   <script src="node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
   <script src="node_modules/@xterm/addon-web-links/lib/addon-web-links.js"></script>
+  <script src="i18n.js"></script>
   <script src="letreiro.js"></script>
   <script src="renderer.js"></script>
 </body>

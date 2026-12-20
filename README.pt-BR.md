@@ -42,9 +42,9 @@ Cada card mostra o que o agente está fazendo, lido direto do registro de sessõ
 
 | | |
 |---|---|
-| 🟡 **Trabalhando** | ainda trabalhando |
+| 🟡 **Trabalhando** | o agente está rodando |
 | 🟢 **Finalizado** | terminou a resposta |
-| 🟠 **Esperando** | esperando sua permissão |
+| 🟠 **Esperando** | precisa da sua permissão |
 | 🔴 **Parada** | parada, sem fazer nada |
 
 ### 🔔 Notificações sem enxurrada
@@ -74,11 +74,23 @@ Encaixe o app Claude Desktop de verdade num painel, com ferramentas, arquivos e 
 ### ☁️ Remote Control e nuvem
 Abra sessões com Remote Control ou traga uma sessão da nuvem para o seu PC com um clique. O Codex CLI também funciona.
 
+### 🌐 Português e inglês
+A interface segue o idioma do Windows, ou escolha você mesmo com `idiomaApp`.
+
 </td>
 </tr>
 </table>
 
 ## 📸 Prints
+
+<img src="docs/destaque-sessoes-pt.png" alt="Rode até 4 sessões ao mesmo tempo"/>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/destaque-status-pt.png" alt="Saiba na hora quem terminou"/></td>
+<td width="50%"><img src="docs/destaque-uso-pt.png" alt="Seu limite do plano sempre à vista"/></td>
+</tr>
+</table>
 
 <img src="docs/tela.png" alt="Quatro sessões em grade 2×2"/>
 <p align="center"><sub>Quatro agentes, quatro status: trabalhando, finalizado, finalizado e esperando permissão.</sub></p>
@@ -176,7 +188,7 @@ Os padrões ficam no [`config.json`](config.json). Para mudar algo, crie um `con
 {
   "pastaInicial": "C:\\Users\\voce\\dev",
   "argumentos": ["--permission-mode", "auto"],
-  "idioma": "portuguese",
+  "idiomaApp": "pt",
   "corDestaque": "#ff7a45"
 }
 ```
@@ -185,7 +197,8 @@ Os padrões ficam no [`config.json`](config.json). Para mudar algo, crie um `con
 |---|---|
 | `pastaInicial` | Pasta onde as sessões novas começam |
 | `argumentos` | Opções extras passadas para o `claude` |
-| `idioma` | Idioma em que o Claude responde |
+| `idiomaApp` | Idioma da interface: `auto` (segue o Windows), `pt` ou `en` |
+| `idioma` | Idioma em que o Claude responde (`auto` acompanha a interface) |
 | `corDestaque` | Cor de destaque da interface |
 | `tema` | Cores do terminal |
 | `fonte`, `tamanhoFonte` | Fonte do terminal |
@@ -232,7 +245,8 @@ Todos os prints e o GIF acima saíram de um modo demonstração com dados de exe
 
 ```powershell
 npm run demo              # abre o NEXUS com sessões e projetos de exemplo
-npm run demo -- --gravar  # regrava docs/*.png (os quadros do GIF vão para %TEMP%\nexus-demo)
+npm run demo -- --gravar  # regrava docs/*.png e docs/demo.gif (precisa do ffmpeg)
+npm run demo -- --gravar --en   # o mesmo, com a interface em inglês (*-en.png)
 ```
 
 O agente de demonstração ([`demo/agente-demo.js`](demo/agente-demo.js)) só toca um roteiro, sem chamar nenhuma IA.
@@ -266,7 +280,7 @@ Ele se preenche depois da primeira resposta do Claude em qualquer sessão do NEX
 ## 🗺️ Próximos passos
 
 - [ ] Instalador `.exe` de um clique na aba Releases
-- [ ] Interface em inglês (hoje está em português do Brasil 🇧🇷)
+- [x] Interface em inglês
 - [ ] Suporte a macOS e Linux
 - [ ] Gráficos de custo e tokens por sessão
 - [ ] Mandar o mesmo pedido para vários painéis de uma vez

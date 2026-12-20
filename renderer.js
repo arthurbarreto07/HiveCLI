@@ -679,7 +679,7 @@
     const de = abertas.get(deId);
     const para = abertas.get(paraId);
     if (!para || !para.info.viva) return;
-    const msg = `Mensagem do ${NOME_AGENTE[de.info.agente]} (outro agente rodando ao lado, no painel "${tituloDe(deId)}"):\n\n${texto.trim()}`;
+    const msg = window.t(`Mensagem do ${NOME_AGENTE[de.info.agente]} (outro agente rodando ao lado, no painel "${tituloDe(deId)}"):\n\n${texto.trim()}`);
     para.xterm.paste(msg);
     setTimeout(() => window.term.input(paraId, '\r'), 150);
     largarTudo(de);
@@ -700,6 +700,12 @@
     fim.innerHTML = '<div>Sessão encerrada.</div><button>Fechar</button>';
     painel.appendChild(host);
     painel.appendChild(fim);
+    // microfone da própria sessão, no canto de baixo, perto do campo de digitação
+    const mic = document.createElement('button');
+    mic.className = 'mic-pane';
+    mic.title = 'Falar (ditado por voz do Windows). Fale e depois aperte Enter pra enviar.';
+    mic.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+    painel.appendChild(mic);
     $('guardados').appendChild(painel);
 
     const xterm = new Terminal({
@@ -724,6 +730,15 @@
 
     const info = await window.term.abrir({ ...opts, cols: 100, rows: 30 });
     const s = { info, xterm, fit, painel, fim, tudo: false };
+    mic.onclick = async (e) => {
+      e.stopPropagation();
+      if (!info.viva) return;
+      xterm.focus(); // o ditado digita onde está o foco
+      mic.classList.add('on');
+      setTimeout(() => mic.classList.remove('on'), 4000);
+      await window.term.ditado();
+      piscar('Pode falar · Enter envia');
+    };
     abertas.set(info.id, s);
     if (letreiro) {
       xterm.onData((d) => {
@@ -825,6 +840,47 @@
   const STATUS = { busy: 'trabalhando', waiting: 'esperando você', idle: 'parada', starting: 'iniciando', ativa: 'ativa', morta: 'encerrada' };
   const ORIGEM = { nexus: 'nexus', desktop: 'desktop', vscode: 'vs code', cli: 'terminal' };
 
+  // mascote de pixel em cada card: mostra de relance o que o agente está fazendo
+  // trabalhando = digitando no notebook (de óculos escuros, de fone ou normal, varia por sessão)
+  // finalizado = óculos escuros pulando · esperando = acenando com "?" · parada = dormindo · encerrada = cinza
+  function mascote(st, chave) {
+    let h = 0;
+    for (const ch of String(chave || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const estilo = ['oculos', 'fone', 'normal'][h % 3];
+    const corpo = st === 'morta' ? '#5a6270' : '#e07a4f';
+    const sombra = st === 'morta' ? '#454b55' : '#b85f3a';
+    const olhoAberto = '<g class="m-olhos"><rect x="6.8" y="5.8" width="1.5" height="2.4" fill="#1a1d24"/><rect x="11.7" y="5.8" width="1.5" height="2.4" fill="#1a1d24"/></g>';
+    const olhoFechado = '<rect x="6.5" y="7" width="2" height="0.8" fill="#1a1d24"/><rect x="11.5" y="7" width="2" height="0.8" fill="#1a1d24"/>';
+    const olhoX = '<path d="M6.6 5.8l1.8 1.8M8.4 5.8l-1.8 1.8M11.6 5.8l1.8 1.8M13.4 5.8l-1.8 1.8" stroke="#1a1d24" stroke-width="0.6"/>';
+    const oculos = '<rect x="5.5" y="5.5" width="4" height="2.5" fill="#0b0d12"/><rect x="10.5" y="5.5" width="4" height="2.5" fill="#0b0d12"/><rect x="9.5" y="6" width="1" height="0.8" fill="#0b0d12"/><rect x="6" y="5.9" width="1" height="0.6" fill="#ffffff" opacity=".7"/><rect x="11" y="5.9" width="1" height="0.6" fill="#ffffff" opacity=".7"/>';
+    const fone = '<rect x="4" y="1.6" width="12" height="1" fill="#30363d"/><rect x="3" y="2" width="1.2" height="2" fill="#30363d"/><rect x="15.8" y="2" width="1.2" height="2" fill="#30363d"/><rect x="2.4" y="4" width="2" height="3" rx=".4" fill="#58a6ff"/><rect x="15.6" y="4" width="2" height="3" rx=".4" fill="#58a6ff"/>';
+    const pernas = `<rect x="5" y="11" width="1.4" height="2" fill="${sombra}"/><rect x="7.6" y="11" width="1.4" height="2" fill="${sombra}"/><rect x="11" y="11" width="1.4" height="2" fill="${sombra}"/><rect x="13.6" y="11" width="1.4" height="2" fill="${sombra}"/>`;
+    const tronco = `<rect x="4" y="3" width="12" height="8" fill="${corpo}"/><rect x="4" y="10" width="12" height="1" fill="${sombra}"/>`;
+    let extra = '', olhos = olhoAberto, bracos = `<rect x="2" y="7" width="2" height="1.4" fill="${corpo}"/><rect x="16" y="7" width="2" height="1.4" fill="${corpo}"/>`;
+    if (st === 'busy') {
+      // notebook na frente e bracinhos batendo no teclado
+      bracos = `<rect class="m-braco-a" x="3" y="9" width="2.4" height="1.4" fill="${corpo}"/><rect class="m-braco-b" x="14.6" y="9" width="2.4" height="1.4" fill="${corpo}"/>`;
+      extra = '<rect x="5" y="9.6" width="10" height="3.6" rx=".4" fill="#30363d"/><rect x="5.6" y="10.2" width="8.8" height="2.4" fill="#0d1117"/>'
+        + '<rect class="m-cod" x="6.2" y="10.8" width="3" height="0.5" fill="#7ee787"/><rect class="m-cod m-cod2" x="6.2" y="11.7" width="5" height="0.5" fill="#79c0ff"/>'
+        + (estilo === 'oculos' ? oculos : estilo === 'fone' ? fone : '');
+      if (estilo === 'oculos') olhos = '';
+    } else if (st === 'feito') {
+      olhos = '';
+      extra = oculos + '<path class="m-brilho" d="M17.5 1.5l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z" fill="#f2cc60"/>';
+      bracos = `<rect x="2" y="4.6" width="2" height="1.4" fill="${corpo}"/><rect x="16" y="4.6" width="2" height="1.4" fill="${corpo}"/>`;
+    } else if (st === 'waiting') {
+      bracos = `<rect x="2" y="7" width="2" height="1.4" fill="${corpo}"/><g class="m-aceno"><rect x="16" y="3.4" width="1.4" height="3.6" fill="${corpo}"/></g>`;
+      extra = '<text class="m-pergunta" x="16.6" y="2.6" font-size="4" font-weight="700" font-family="monospace" fill="#ff9f43">?</text>';
+    } else if (st === 'idle') {
+      olhos = olhoFechado;
+      extra = '<text class="m-z" x="15.5" y="3" font-size="3.2" font-weight="700" font-family="monospace" fill="#8b949e">z</text><text class="m-z m-z2" x="17.4" y="1.8" font-size="2.4" font-weight="700" font-family="monospace" fill="#8b949e">z</text>';
+    } else if (st === 'morta') {
+      olhos = olhoX;
+    }
+    // fase pelo relógio: o card é redesenhado a cada 2 s e a animação continua de onde estava
+    return `<svg class="masc m-${st}" style="--fase:-${Date.now() % 2400}ms" viewBox="0 0 20 14" width="40" height="28" shape-rendering="crispEdges" aria-hidden="true"><g class="m-corpo">${pernas}${tronco}${bracos}${olhos}${extra}</g></svg>`;
+  }
+
   function cartao({ titulo, pasta, status, origem, rc, ativo, visivel, concluiu, onClick, onFechar, onMenu }) {
     const d = document.createElement('div');
     // terminou (e você ainda não olhou) = verde · trabalhando = amarelo · parada = vermelho
@@ -833,6 +889,7 @@
     d.className = `card st-${st}` + (ativo ? ' ativo' : '') + (origem !== 'nexus' && origem !== 'codex' && origem !== 'desktop' ? ' externa' : '');
     const meta = [origem, nomePasta(pasta) && nomePasta(pasta) !== origem ? nomePasta(pasta) : '', visivel && layout > 1 ? 'na tela' : ''].filter(Boolean).join(' · ');
     d.innerHTML = `
+      ${mascote(st, titulo + pasta)}
       <div class="card-txt">
         <div class="card-titulo">${esc(titulo)}</div>
         <div class="card-linha">
@@ -1037,8 +1094,8 @@
     piscar(esperando ? `● ${titulo}: esperando você` : `✓ ${titulo} terminou`);
     if (!document.hasFocus() || !(a.nexusId && slots.includes(a.nexusId))) {
       window.term.notificar(
-        esperando ? `${titulo} está esperando você` : `${titulo} terminou`,
-        esperando ? 'O Claude precisa de uma resposta ou permissão.' : `Pronto pra próxima.${a.pasta ? ` · ${nomePasta(a.pasta)}` : ''}`,
+        window.t(esperando ? `${titulo} está esperando você` : `${titulo} terminou`),
+        window.t(esperando ? 'O Claude precisa de uma resposta ou permissão.' : `Pronto pra próxima.${a.pasta ? ` · ${nomePasta(a.pasta)}` : ''}`),
         a.sessionId,
       );
     }
@@ -1061,8 +1118,8 @@
   function quandoReinicia(iso, semana) {
     if (!iso) return '';
     const d = new Date(iso);
-    const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    const dia = d.toLocaleDateString('pt-BR', { weekday: 'short' });
+    const hora = d.toLocaleTimeString(window.LOCALE, { hour: '2-digit', minute: '2-digit' });
+    const dia = d.toLocaleDateString(window.LOCALE, { weekday: 'short' });
     if (!semana) return d.toDateString() === new Date().toDateString() ? `Redefine às ${hora}` : `Redefine ${dia} ${hora}`;
     return `Reinicia ${dia}, ${hora}`;
   }

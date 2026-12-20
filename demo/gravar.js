@@ -14,9 +14,11 @@ module.exports = async function gravar(win, pasta) {
 
   // quadros do GIF: o começo, com as sessões digitando e mudando de status
   await dormir(1500);
-  for (let i = 0; i < 150; i++) {
+  // (pula quadros vazios: se a janela ainda não desenhou, a captura volta em branco e quebra o GIF)
+  for (let i = 0, tentativas = 0; i < 150 && tentativas < 400; tentativas++) {
     const t = Date.now();
-    await print(`q${String(i).padStart(4, '0')}.png`);
+    const img = await win.webContents.capturePage();
+    if (!img.isEmpty()) fs.writeFileSync(path.join(pasta, `q${String(i++).padStart(4, '0')}.png`), img.toPNG());
     await dormir(Math.max(0, 100 - (Date.now() - t)));
   }
   await dormir(3000);
@@ -27,7 +29,10 @@ module.exports = async function gravar(win, pasta) {
   await dormir(1000);
   await print('tela-projetos.png');
   // popover de uso
-  await win.webContents.executeJavaScript(`document.querySelector('.uso')?.click()`).catch(() => {});
+  await win.webContents.executeJavaScript(`(() => {
+    const pop = document.getElementById('usoPop');
+    if (pop && pop.hidden) document.getElementById('usoBtn')?.click();
+  })()`).catch(() => {});
   await dormir(1000);
   await print('tela-uso.png');
   app.quit();

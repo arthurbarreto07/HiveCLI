@@ -16,7 +16,7 @@
 
 <br/>
 
-<img src="docs/demo.gif" alt="NEXUS running four Claude Code sessions in a 2×2 grid, statuses changing live in the sidebar" width="100%"/>
+<img src="docs/demo-en.gif" alt="NEXUS running four Claude Code sessions in a 2×2 grid, statuses changing live in the sidebar" width="100%"/>
 
 </div>
 
@@ -42,10 +42,10 @@ Every card shows what the agent is doing, read straight from Claude Code's own s
 
 | | |
 |---|---|
-| 🟡 **Trabalhando** | working |
-| 🟢 **Finalizado** | finished its answer |
-| 🟠 **Esperando** | waiting for your permission |
-| 🔴 **Parada** | idle |
+| 🟡 **Working** | the agent is running |
+| 🟢 **Done** | finished its answer |
+| 🟠 **Waiting** | needs your permission |
+| 🔴 **Idle** | stopped, doing nothing |
 
 ### 🔔 Notifications that don't spam
 A native Windows notification fires **once per final answer** — it checks the transcript, so long tool calls never trigger false alarms. Click it to jump to that session.
@@ -74,19 +74,31 @@ Dock the real Claude Desktop app into a pane, with its tools, files and extensio
 ### ☁️ Remote Control & cloud
 Start sessions with Remote Control, or pull a cloud session to your machine with one click. Codex CLI works too.
 
+### 🌐 English & Português
+The interface follows your Windows language, or set it yourself with `idiomaApp`.
+
 </td>
 </tr>
 </table>
 
 ## 📸 Screenshots
 
-<img src="docs/tela.png" alt="Four sessions in a 2×2 grid"/>
+<img src="docs/destaque-sessoes-en.png" alt="Run up to 4 sessions at the same time"/>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/destaque-status-en.png" alt="Know instantly which one finished"/></td>
+<td width="50%"><img src="docs/destaque-uso-en.png" alt="Your plan limits always in sight"/></td>
+</tr>
+</table>
+
+<img src="docs/tela-en.png" alt="Four sessions in a 2×2 grid"/>
 <p align="center"><sub>Four agents, four statuses: working, finished, finished, waiting for permission.</sub></p>
 
 <table>
 <tr>
-<td width="50%"><img src="docs/tela-projetos.png" alt="Projects with custom icons"/></td>
-<td width="50%"><img src="docs/tela-uso.png" alt="Usage popover"/></td>
+<td width="50%"><img src="docs/tela-projetos-en.png" alt="Projects with custom icons"/></td>
+<td width="50%"><img src="docs/tela-uso-en.png" alt="Usage popover"/></td>
 </tr>
 <tr>
 <td align="center"><sub>Projects with custom icons</sub></td>
@@ -176,7 +188,7 @@ Defaults live in [`config.json`](config.json). Put your own overrides in a `conf
 {
   "pastaInicial": "C:\\Users\\you\\dev",
   "argumentos": ["--permission-mode", "auto"],
-  "idioma": "english",
+  "idiomaApp": "en",
   "corDestaque": "#ff7a45"
 }
 ```
@@ -185,7 +197,8 @@ Defaults live in [`config.json`](config.json). Put your own overrides in a `conf
 |---|---|
 | `pastaInicial` | Folder new sessions start in |
 | `argumentos` | Extra flags passed to `claude` |
-| `idioma` | Language Claude answers in |
+| `idiomaApp` | Interface language: `auto` (follows Windows), `en` or `pt` |
+| `idioma` | Language Claude answers in (`auto` follows the interface) |
 | `corDestaque` | Accent color of the whole UI |
 | `tema` | Terminal color palette |
 | `fonte`, `tamanhoFonte` | Terminal font |
@@ -232,7 +245,8 @@ Every screenshot and the GIF above come from a built-in demo with fake data, so 
 
 ```powershell
 npm run demo              # open NEXUS with sample sessions and projects
-npm run demo -- --gravar  # re-record docs/*.png (GIF frames go to %TEMP%\nexus-demo)
+npm run demo -- --gravar  # re-record docs/*.png and docs/demo.gif (needs ffmpeg)
+npm run demo -- --gravar --en   # same, with the English interface (*-en.png)
 ```
 
 The demo agent ([`demo/agente-demo.js`](demo/agente-demo.js)) plays a script instead of calling any AI.
@@ -266,7 +280,7 @@ It fills in after the first answer Claude gives in any NEXUS session.
 ## 🗺️ Roadmap
 
 - [ ] One-click `.exe` installer in Releases
-- [ ] English UI (the interface is currently in Brazilian Portuguese 🇧🇷)
+- [x] English UI
 - [ ] macOS and Linux support
 - [ ] Session cost and token charts
 - [ ] Broadcast one prompt to several panes
