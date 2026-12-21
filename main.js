@@ -97,9 +97,22 @@ function abrirSessao({ agente = 'claude', cwd, resumeId, fork, teleport, remoteC
   const env = { ...process.env, TERM: 'xterm-256color', COLORTERM: 'truecolor', FORCE_COLOR: '3' };
   delete env.NO_COLOR; // seu Windows tem NO_COLOR=1, que deixava o Claude sem cor
 
+  // não achou na abertura? procura de novo (a pessoa pode ter instalado depois)
+  if (!path.isAbsolute(ag.caminho)) ag.caminho = resolverComando(ag.comando);
+
   // .cmd/.bat (ex.: codex do npm) precisam rodar pelo cmd.exe
   let arquivo = ag.caminho;
   let argv = args;
+  if (!path.isAbsolute(arquivo) && process.platform === 'win32') {
+    // nem sinal do agente: explica no próprio painel em vez de um erro críptico
+    const nome = agente === 'codex' ? 'Codex' : 'Claude Code';
+    const como = agente === 'codex' ? 'npm install -g @openai/codex' : 'irm https://claude.ai/install.ps1 | iex';
+    const msg = EN()
+      ? [`${nome} was not found on this PC.`, '', 'Install it in PowerShell:', `  ${como}`, '', 'Then open a new session here.']
+      : [`O ${nome} não foi encontrado neste PC.`, '', 'Instale pelo PowerShell:', `  ${como}`, '', 'Depois abra uma nova sessão aqui.'];
+    arquivo = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+    argv = ['-NoProfile', '-Command', '[Console]::OutputEncoding = [Text.Encoding]::UTF8; ' + msg.map((l) => `Write-Host '${l.replace(/'/g, "''")}'`).join('; ')];
+  }
   if (/\.(cmd|bat)$/i.test(arquivo)) {
     argv = ['/d', '/s', '/c', arquivo, ...args];
     arquivo = process.env.ComSpec || 'cmd.exe';

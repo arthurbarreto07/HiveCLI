@@ -7,10 +7,11 @@
 
 & {
 $ErrorActionPreference = 'Stop'
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {} # Windows 10 antigo
 $REPO = 'https://github.com/arthurbarreto07/HiveCLI.git'
 $DEST = if ($env:HIVE_DIR) { $env:HIVE_DIR } else { Join-Path $HOME 'HiveCLI' }
-$PT = if ($env:HIVE_LANG) { $env:HIVE_LANG -eq 'pt' } else { (Get-UICulture).Name -like 'pt*' }
-function T([string]$pt, [string]$en) { if ($PT) { $pt } else { $en } }
+$EM_PT = if ($env:HIVE_LANG) { $env:HIVE_LANG -eq 'pt' } else { (Get-UICulture).Name -like 'pt*' }
+function T([string]$pt, [string]$en) { if ($EM_PT) { $pt } else { $en } } # $PT colidiria com $pt (PowerShell ignora maiúsculas)
 
 # ---------- terminal: UTF-8 e cores ANSI (o console antigo do Windows precisa ligar) ----------
 $E = [char]27
@@ -155,19 +156,32 @@ try {
   $verCC = ''
   $candidatos = @((Join-Path $HOME '.local\bin\claude.exe')) + @(Get-Command claude -All -ErrorAction SilentlyContinue | ForEach-Object { $_.Source })
   foreach ($c in $candidatos) {
-    if (-not $c -or -not (Test-Path $c) -or $c -match 'AnthropicClaude|WindowsApps|\\Claude\\') { continue }
+    if (-not $c -or -not (Test-Path $c) -or $c -match 'AnthropicClaude|\\WindowsApps\\') { continue }
     $v = Versao $c
     if ($v -match 'Claude Code') { $verCC = ($v -replace '\s*\(Claude Code\)', ''); break }
   }
   if ($verCC) { Ok 'Claude Code' $verCC }
   else {
-    Rodar (T 'Instalando o Claude Code' 'Installing Claude Code') 'powershell.exe' '-NoProfile -ExecutionPolicy Bypass -Command "irm https://claude.ai/install.ps1 | iex"'
+    Rodar (T 'Instalando o Claude Code' 'Installing Claude Code') 'powershell.exe' '-NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; irm https://claude.ai/install.ps1 | iex"'
     AtualizarPath
+    $nativo = Join-Path $HOME '.local\bin\claude.exe'
+    if (-not ((Test-Path $nativo) -and ((Versao $nativo) -match 'Claude Code'))) {
+      throw (T 'O Claude Code não foi instalado. Instale pelo site (https://claude.com/claude-code) e rode este comando de novo.' 'Claude Code was not installed. Install it from https://claude.com/claude-code and run this command again.')
+    }
   }
 
   # 2. baixa (ou atualiza) o Hive CLI
   if (Test-Path (Join-Path $DEST '.git')) {
-    Rodar (T 'Atualizando o Hive CLI' 'Updating Hive CLI') 'git' "-C `"$DEST`" pull --ff-only"
+    # Hive aberto trava os arquivos do Electron e o npm quebra no meio
+    $aberto = Get-Process electron -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($DEST, [StringComparison]::OrdinalIgnoreCase) }
+    if ($aberto) { throw (T 'O Hive CLI está aberto. Feche ele e rode este comando de novo para atualizar.' 'Hive CLI is open. Close it and run this command again to update.') }
+    # alterações feitas à mão em arquivos do repo nunca são apagadas (só o package-lock, que o npm mexe)
+    $mexidos = @(& git -C $DEST status --porcelain --untracked-files=no 2>$null | Where-Object { $_ -notmatch 'package-lock\.json$' })
+    if ($mexidos.Count) { throw (T "A pasta $DEST tem alterações suas no código ($($mexidos.Count) arquivo(s)). Faça commit/backup delas ou use outra pasta com `$env:HIVE_DIR." "Folder $DEST has your own code changes ($($mexidos.Count) file(s)). Commit/back them up or use another folder with `$env:HIVE_DIR.") }
+    # fetch + reset: o npm install às vezes mexe no package-lock e um pull recusaria.
+    # Arquivos fora do git (config.local.json, node_modules) ficam intactos.
+    Rodar (T 'Atualizando o Hive CLI' 'Updating Hive CLI') 'git' "-C `"$DEST`" fetch --depth 1 origin main"
+    Rodar (T 'Aplicando a atualização' 'Applying the update') 'git' "-C `"$DEST`" reset --hard FETCH_HEAD"
   } elseif ((Test-Path $DEST) -and (Get-ChildItem $DEST -Force | Select-Object -First 1)) {
     throw (T "A pasta $DEST já existe e não é do Hive CLI. Apague ou escolha outra com `$env:HIVE_DIR." "Folder $DEST already exists and is not Hive CLI. Remove it or pick another with `$env:HIVE_DIR.")
   } else {
