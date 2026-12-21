@@ -151,7 +151,15 @@ try {
   $maior = 0; [void][int]::TryParse(((Versao 'node' '-v') -replace '^v(\d+).*', '$1'), [ref]$maior)
   if ($maior -lt 18) { throw (T 'O Hive CLI precisa do Node.js 18 ou mais novo. Atualize: winget upgrade OpenJS.NodeJS.LTS' 'Hive CLI needs Node.js 18 or newer. Update it: winget upgrade OpenJS.NodeJS.LTS') }
   Garantir 'git' 'Git' 'Git.Git'
-  if (Get-Command claude -ErrorAction SilentlyContinue) { Ok 'Claude Code' (Versao 'claude') }
+  # o app Claude Desktop também põe um "claude.exe" no PATH: só vale se for o Claude Code de verdade
+  $verCC = ''
+  $candidatos = @((Join-Path $HOME '.local\bin\claude.exe')) + @(Get-Command claude -All -ErrorAction SilentlyContinue | ForEach-Object { $_.Source })
+  foreach ($c in $candidatos) {
+    if (-not $c -or -not (Test-Path $c) -or $c -match 'AnthropicClaude|WindowsApps|\\Claude\\') { continue }
+    $v = Versao $c
+    if ($v -match 'Claude Code') { $verCC = ($v -replace '\s*\(Claude Code\)', ''); break }
+  }
+  if ($verCC) { Ok 'Claude Code' $verCC }
   else {
     Rodar (T 'Instalando o Claude Code' 'Installing Claude Code') 'powershell.exe' '-NoProfile -ExecutionPolicy Bypass -Command "irm https://claude.ai/install.ps1 | iex"'
     AtualizarPath

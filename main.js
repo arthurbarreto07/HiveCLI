@@ -44,6 +44,8 @@ function resolverComando(cmd) {
     path.join(os.homedir(), '.local', 'bin'),
   ].filter(Boolean);
   for (const pasta of pastas) {
+    // o app Claude Desktop também deixa um claude.exe no PATH: abrir ele no lugar do Claude Code dá "Script not found"
+    if (cmd === 'claude' && /AnthropicClaude|WindowsApps|[\\/]Claude[\\/]?$/i.test(pasta)) continue;
     // extensões antes do nome puro: o npm cria um "codex" sem extensão (script bash) que o Windows não roda
     for (const ext of [...exts, '']) {
       const c = path.join(pasta, cmd + ext);
