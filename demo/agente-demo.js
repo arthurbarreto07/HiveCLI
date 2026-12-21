@@ -75,7 +75,38 @@ async function passo(p) {
   }
 }
 
+// logo grande que o Claude Code mostra ao abrir (letras de pixel, com sombra)
+async function logo() {
+  const G = {
+    C: ['####', '#...', '#...', '#...', '####'], L: ['#...', '#...', '#...', '#...', '####'],
+    A: ['.##.', '#..#', '####', '#..#', '#..#'], U: ['#..#', '#..#', '#..#', '#..#', '####'],
+    D: ['###.', '#..#', '#..#', '#..#', '###.'], E: ['####', '#...', '###.', '#...', '####'],
+    O: ['####', '#..#', '#..#', '#..#', '####'],
+  };
+  const desenhar = async (palavra) => {
+    const larg = palavra.length * 5;
+    const cheio = (x, y) => { const l = Math.floor(x / 5), cx = x % 5; return x >= 0 && y >= 0 && y < 5 && l < palavra.length && cx < 4 && G[palavra[l]][y][cx] === '#'; };
+    for (let y = 0; y < 6; y++) {
+      let s = ' ';
+      for (let x = 0; x <= larg; x++) {
+        const t = x / larg;
+        if (cheio(x, y)) s += `${E}38;2;255;${Math.round(110 + 40 * t)};${Math.round(60 + 30 * t)}m██`;
+        else if (cheio(x - 1, y - 1)) s += `${E}38;2;110;52;30m░░`;
+        else s += '  ';
+      }
+      linha(s + c.rst);
+      await dormir(45);
+    }
+  };
+  linha();
+  await desenhar('CLAUDE');
+  await desenhar('CODE');
+  await dormir(1700 + (r.atraso || 0) / 2);
+  out(`${E}2J${E}3J${E}H`);
+}
+
 (async () => {
+  if (!process.env.HIVE_DEMO_SEM_LOGO) await logo();
   // cabeçalho
   const L = 44; // largura interna da caixa
   const visivel = (s) => s.replace(/\x1b\[[0-9;]*m/g, '').length;
