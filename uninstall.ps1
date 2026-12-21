@@ -32,30 +32,38 @@ try {
   Write-Host "  $LAR$B> HIVE CLI$RST $DIM· $(T 'desinstalador' 'uninstaller')$RST"
   Write-Host ''
 
+  # restos de uma desinstalação interrompida (pasta renomeada pra apagar)
+  $pai = Split-Path $DEST -Parent; $folha = Split-Path $DEST -Leaf
+  $restos = @(Get-ChildItem -LiteralPath $pai -Directory -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "$folha.removendo-*" } | ForEach-Object { $_.FullName })
+
   $temPasta = Test-Path $DEST
   if ($temPasta) {
-    # 1. só remove uma instalação do Hive CLI de verdade
-    if (-not (Test-Path (Join-Path $DEST '.git')) -or -not (Test-Path (Join-Path $DEST 'install.ps1'))) {
-      throw (T "A pasta $DEST não parece uma instalação do Hive CLI. Nada foi apagado." "Folder $DEST doesn't look like a Hive CLI install. Nothing was removed.")
+    $temGit = Test-Path (Join-Path $DEST '.git')
+    # pasta já pela metade (uma tentativa anterior apagou o .git): reconhece pelos arquivos do Hive
+    $pelaMetade = -not $temGit -and ((Test-Path (Join-Path $DEST 'node_modules\node-pty')) -or (Test-Path (Join-Path $DEST 'node_modules\electron')) -or ((Test-Path (Join-Path $DEST 'renderer.js')) -and (Test-Path (Join-Path $DEST 'temas.js'))))
+    if ($pelaMetade) {
+      Write-Host "  $DIM$(T 'Achei restos de uma desinstalação interrompida.' 'Found leftovers from an interrupted uninstall.')$RST"
+    } else {
+      # 1. só remove uma instalação do Hive CLI de verdade
+      if (-not $temGit -or -not (Test-Path (Join-Path $DEST 'install.ps1'))) {
+        throw (T "A pasta $DEST não parece uma instalação do Hive CLI. Nada foi apagado." "Folder $DEST doesn't look like a Hive CLI install. Nothing was removed.")
+      }
+      $origem = (& git -C $DEST remote get-url origin 2>$null) -join ''
+      if ($origem -notmatch 'HiveCLI|NexusCLI|nexus') {
+        throw (T "A pasta $DEST não é um clone do Hive CLI. Nada foi apagado." "Folder $DEST is not a Hive CLI clone. Nothing was removed.")
+      }
+      # o instalador sempre clona raso (--depth 1); um clone completo é de quem desenvolve: nunca apaga
+      if (-not (Test-Path (Join-Path $DEST '.git\shallow'))) {
+        throw (T "A pasta $DEST não foi criada pelo instalador (é um clone completo, de desenvolvimento). Nada foi apagado." "Folder $DEST wasn't created by the installer (it's a full development clone). Nothing was removed.")
+      }
+      # código alterado ou commits não publicados: nunca apaga
+      $mexidos = @(& git -C $DEST status --porcelain --untracked-files=no 2>$null | Where-Object { $_ -notmatch 'package-lock\.json$' })
+      $naoPublicados = @(& git -C $DEST log --oneline '@{u}..HEAD' 2>$null)
+      if ($mexidos.Count -or $naoPublicados.Count) {
+        throw (T "A pasta $DEST tem alterações suas no código. Por segurança, apague à mão se for isso mesmo." "Folder $DEST has your own code changes. To be safe, delete it by hand if that's really what you want.")
+      }
     }
-    $origem = (& git -C $DEST remote get-url origin 2>$null) -join ''
-    if ($origem -notmatch 'HiveCLI|NexusCLI|nexus') {
-      throw (T "A pasta $DEST não é um clone do Hive CLI. Nada foi apagado." "Folder $DEST is not a Hive CLI clone. Nothing was removed.")
-    }
-    # o instalador sempre clona raso (--depth 1); um clone completo é de quem desenvolve: nunca apaga
-    if (-not (Test-Path (Join-Path $DEST '.git\shallow'))) {
-      throw (T "A pasta $DEST não foi criada pelo instalador (é um clone completo, de desenvolvimento). Nada foi apagado." "Folder $DEST wasn't created by the installer (it's a full development clone). Nothing was removed.")
-    }
-    # código alterado ou commits não publicados: nunca apaga
-    $mexidos = @(& git -C $DEST status --porcelain --untracked-files=no 2>$null | Where-Object { $_ -notmatch 'package-lock\.json$' })
-    $naoPublicados = @(& git -C $DEST log --oneline '@{u}..HEAD' 2>$null)
-    if ($mexidos.Count -or $naoPublicados.Count) {
-      throw (T "A pasta $DEST tem alterações suas no código. Por segurança, apague à mão se for isso mesmo." "Folder $DEST has your own code changes. To be safe, delete it by hand if that's really what you want.")
-    }
-    # 2. Hive aberto trava os arquivos
-    $aberto = Get-Process electron -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($DEST, [StringComparison]::OrdinalIgnoreCase) }
-    if ($aberto) { throw (T 'O Hive CLI está aberto. Feche ele e rode este comando de novo.' 'Hive CLI is open. Close it and run this command again.') }
-  } else {
+  } elseif (-not $restos.Count) {
     Write-Host "  $DIM$(T "O Hive CLI não está em $DEST." "Hive CLI is not in $DEST.")$RST"
   }
 
@@ -71,12 +79,13 @@ try {
     }
   })
 
-  if (-not $temPasta -and -not $atalhos.Count) {
+  if (-not $temPasta -and -not $atalhos.Count -and -not $restos.Count) {
     Write-Host "  $DIM$(T 'Nada pra remover.' 'Nothing to remove.')$RST"; Write-Host ''; return
   }
 
   Write-Host "  $(T 'Vai ser removido:' 'This will remove:')"
   if ($temPasta) { Write-Host "    $DIM•$RST $DEST" }
+  foreach ($r in $restos) { Write-Host "    $DIM•$RST $r" }
   foreach ($a in $atalhos) { Write-Host "    $DIM•$RST $($a.FullName)" }
   Write-Host "  $DIM$(T 'Node.js, Git e Claude Code continuam instalados.' 'Node.js, Git and Claude Code stay installed.')$RST"
   Write-Host ''
@@ -84,10 +93,46 @@ try {
     Write-Host "  $DIM$(T 'Cancelado. Nada foi apagado.' 'Cancelled. Nothing was removed.')$RST"; Write-Host ''; return
   }
 
+  # 2. qualquer programa rodando de dentro da pasta (o Hive, sessões que ficaram abertas, o console
+  #    do terminal) trava os arquivos: mostra e oferece fechar
+  $alvos = @($DEST) + $restos
+  $rodando = @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
+    $p = try { $_.Path } catch { $null }
+    $p -and ($alvos | Where-Object { $p.StartsWith($_ + '\', [StringComparison]::OrdinalIgnoreCase) })
+  })
+  if ($rodando.Count) {
+    $nomes = ($rodando | ForEach-Object { $_.ProcessName } | Sort-Object -Unique) -join ', '
+    Write-Host "  $(T 'Ainda tem coisa do Hive rodando:' 'Some Hive processes are still running:') $DIM$nomes$RST"
+    if (-not (Perguntar (T 'Fechar esses programas agora?' 'Close them now?') $true)) {
+      throw (T 'Feche o Hive CLI e rode este comando de novo. Nada foi apagado.' 'Close Hive CLI and run this command again. Nothing was removed.')
+    }
+    $rodando | ForEach-Object { try { Stop-Process -Id $_.Id -Force -ErrorAction Stop } catch {} }
+    Start-Sleep -Milliseconds 1200
+    Ok (T 'Programas fechados' 'Processes closed')
+  }
+
+  # 3. renomeia antes de apagar: se algo ainda estiver travado, a renomeação falha
+  #    e nada fica pela metade. Depois apaga (com novas tentativas, o antivírus às vezes segura um arquivo)
+  function Apagar([string]$pasta) {
+    if (-not $pasta.Contains('.removendo-')) {
+      $novo = "$folha.removendo-$(Get-Random)"; $ok = $false
+      for ($k = 0; $k -lt 6 -and -not $ok; $k++) { try { Rename-Item -LiteralPath $pasta -NewName $novo -ErrorAction Stop; $ok = $true } catch { Start-Sleep -Milliseconds 700 } }
+      if (-not $ok) { throw (T "Algum arquivo em $pasta está em uso. Feche o Hive (ou reinicie o PC) e rode de novo. Nada foi apagado." "A file in $pasta is in use. Close Hive (or restart the PC) and run again. Nothing was removed.") }
+      $pasta = Join-Path $pai $novo
+    }
+    for ($k = 0; $k -lt 6; $k++) {
+      try { Remove-Item -LiteralPath $pasta -Recurse -Force -ErrorAction Stop; return $true } catch { Start-Sleep -Milliseconds 900 }
+    }
+    return -not (Test-Path -LiteralPath $pasta)
+  }
+
   foreach ($a in $atalhos) { Remove-Item -LiteralPath $a.FullName -Force; Ok "$(T 'Atalho removido:' 'Shortcut removed:') $($a.Name)" }
-  if ($temPasta) {
-    Remove-Item -LiteralPath $DEST -Recurse -Force
-    Ok "$(T 'Pasta removida:' 'Folder removed:') $DEST"
+  $sobrou = @()
+  foreach ($pasta in (@($(if ($temPasta) { $DEST })) + $restos | Where-Object { $_ })) {
+    if (Apagar $pasta) { Ok "$(T 'Pasta removida:' 'Folder removed:') $pasta" } else { $sobrou += $pasta }
+  }
+  if ($sobrou.Count) {
+    Write-Host "  $LAR!$RST $(T 'Quase tudo foi removido, mas o Windows ainda segura alguns arquivos. Reinicie o PC e rode este comando de novo pra terminar.' 'Almost everything was removed, but Windows is still holding a few files. Restart the PC and run this command again to finish.')"
   }
 
   # dados: projetos, nomes, workspace, preferências. Ficam por padrão (servem se reinstalar)
