@@ -1407,6 +1407,14 @@
           acao: () => { escolheu = true; trocarTema(id); },
         };
       }),
+      { sep: true },
+      { rot: 'IDIOMA' },
+      ...[['en', 'English'], ['pt', 'Português']].map(([l, nome]) => ({
+        rotulo: nome, marcado: window.IDIOMA === l,
+        acao: () => { if (window.IDIOMA !== l) { guardarWorkspace(); window.term.idioma.definir(l); } },
+      })),
+      { sep: true },
+      { rotulo: 'Ver o tutorial', acao: () => window.hiveTutorial(window.IDIOMA) },
     ]);
     // fechou sem escolher: volta pro tema de antes
     const menu = document.querySelector('.menu-ctx');
@@ -1467,12 +1475,20 @@
   desenharSlots();
   await atualizarAtivas();
   await carregarHistorico();
+  // primeira abertura: logo animado + escolha do idioma, antes de abrir qualquer sessão
+  const idi = await window.term.idioma.info();
+  if (!idi.escolhido) {
+    const lang = await window.hiveBoasVindas(idi.atual);
+    if (await window.term.idioma.definir(lang)) return; // recarrega no idioma escolhido (e o tutorial vem depois)
+  }
   const ws = await window.term.workspace();
   // modo demo (HIVE_TESTE=demo, usado pra gerar os prints do README): restaura sem perguntar
   if (ws?.itens?.length && (cfg._teste === 'demo' || await perguntarRestaurar(ws))) await restaurarWorkspace(ws);
   else await novaSessao();
   workspacePronto = true;
   guardarWorkspace();
+  // mini tutorial, uma vez só (dá pra rever pelo menu 🎨)
+  if (!idi.tutorialVisto) { await window.hiveTutorial(window.IDIOMA); window.term.tutorialVisto(); }
   // só pra teste automático (variável HIVE_TESTE=web): abre o painel do claude.ai ao lado
   if (cfg._teste === 'web') { mudarLayout(2); slotFoco = 1; novoDesktop(); }
   if (cfg._teste === 'remoto') { mudarLayout(2); slotFoco = 1; novoRemoto(); }

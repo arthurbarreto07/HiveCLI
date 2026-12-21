@@ -37,7 +37,7 @@
     'iniciando': 'starting', 'ativa': 'active', 'encerrada': 'ended', 'na tela': 'on screen', 'agora': 'now',
     'Remote Control ligado': 'Remote Control on', '● Remote Control ligado': '● Remote Control on',
     // menus
-    'TEMA': 'THEME', 'Escuro': 'Dark', 'Tema (Dracula, Nord, Tokyo Night…)': 'Theme (Dracula, Nord, Tokyo Night…)',
+    'IDIOMA': 'LANGUAGE', 'Ver o tutorial': 'Show the tutorial', 'TEMA': 'THEME', 'Escuro': 'Dark', 'Tema (Dracula, Nord, Tokyo Night…)': 'Theme (Dracula, Nord, Tokyo Night…)',
     'Sessão': 'Session', 'Abrir': 'Open', 'Apagar': 'Delete', 'Renomear': 'Rename', 'Abrir aqui': 'Open here', 'Fechar sessão': 'Close session',
     'Fechar e apagar': 'Close and delete', 'Retomar com Remote Control': 'Resume with Remote Control',
     'Mover pra outro projeto…': 'Move to another project…', 'Mover pra projeto…': 'Move to project…', 'MOVER PARA': 'MOVE TO',

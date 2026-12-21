@@ -186,7 +186,6 @@ try {
     throw (T "A pasta $DEST já existe e não é do Hive CLI. Apague ou escolha outra com `$env:HIVE_DIR." "Folder $DEST already exists and is not Hive CLI. Remove it or pick another with `$env:HIVE_DIR.")
   } else {
     Rodar (T 'Baixando o Hive CLI' 'Downloading Hive CLI') 'git' "clone --depth 1 $REPO `"$DEST`""
-    $primeiraVez = $true
   }
 
   # 3. dependências e atalho
@@ -204,8 +203,10 @@ try {
   }
   Write-Host ''
   [Console]::Write("$E[?25h")
-  # só na primeira instalação: convite (opcional) pra deixar uma estrela no repo
-  if ($primeiraVez -and -not $env:HIVE_NAO_ABRIR -and -not $env:HIVE_SEM_ESTRELA) {
+  # convite (opcional) pra deixar uma estrela: uma vez por instalação, inclusive quem já tinha o Hive
+  $marcaEstrela = Join-Path $DEST '.hive-estrela'
+  if (-not (Test-Path $marcaEstrela) -and -not $env:HIVE_NAO_ABRIR -and -not $env:HIVE_SEM_ESTRELA) {
+    try { Set-Content -Path $marcaEstrela -Value 'ok' -ErrorAction Stop } catch {}
     Write-Host "  $LAR$(if ($BONITO) { '★' } else { '*' })$RST $(T 'Curtiu? Uma estrela no GitHub ajuda o Hive a chegar em mais gente.' 'Enjoying it? A star on GitHub helps Hive reach more people.')"
     $r = Read-Host (T '  Abrir o GitHub para dar uma estrela? [S/n]' '  Open GitHub to leave a star? [Y/n]')
     if ($r -notmatch '^[nN]') { Start-Process 'https://github.com/arthurbarreto07/HiveCLI' } else { Write-Host "  $DIM$(T 'Sem problema!' 'No worries!')$RST" }

@@ -406,6 +406,58 @@
   .fim button:hover { background: var(--destaque); color: #000; }
   #boasvindas { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; color: var(--fraco); }
   #boasvindas b { color: var(--texto); font-size: 22px; letter-spacing: .2em; }
+  /* ---------- primeira abertura: logo animado + idioma ---------- */
+  .ob-tela { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--destaque) 9%, transparent), transparent 60%), var(--fundo); }
+  .ob-tela::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(#ffffff05 1px, transparent 1px), linear-gradient(90deg, #ffffff05 1px, transparent 1px); background-size: 36px 36px;
+    mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, transparent 70%); }
+  .ob-tela.aberta { opacity: 1; }
+  .ob-tela.saindo { opacity: 0; }
+  .ob-centro { position: relative; display: flex; flex-direction: column; align-items: flex-start; }
+  .ob-logo { --px: clamp(8px, 1.15vw, 15px); display: grid; grid-auto-rows: var(--px); }
+  .ob-logo i { width: var(--px); height: var(--px); }
+  .ob-logo i[data-t] { opacity: 0; transition: opacity .12s, background-color .1s; }
+  .ob-logo i.ve { opacity: 1; }
+  .ob-logo i[data-t="on"] { background: var(--cor); }
+  .ob-logo i[data-t="on"].b2 { background: rgb(255, 196, 150); }
+  .ob-logo i[data-t="on"].b1 { background: rgb(255, 236, 214); }
+  .ob-logo i[data-t="sombra"] { background: radial-gradient(circle, rgb(158 66 30 / .95) 32%, transparent 36%) 0 0 / calc(var(--px) / 3) calc(var(--px) / 3); }
+  .ob-frase { margin-top: 26px; font-size: 17px; color: var(--fraco); font-family: 'Cascadia Code', Consolas, monospace; min-height: 24px; }
+  .ob-frase b { color: var(--texto); }
+  .ob-sep { margin: 0 12px; }
+  .ob-autor { margin-top: 6px; font: 14px 'Cascadia Code', Consolas, monospace; color: var(--fraco); opacity: 0; transition: opacity .4s; }
+  .ob-autor b { color: var(--destaque); }
+  .ob-autor.ve { opacity: 1; }
+  .ob-idioma { margin-top: 40px; width: 100%; max-width: 520px; opacity: 0; transform: translateY(10px); transition: opacity .45s, transform .45s; pointer-events: none; }
+  .ob-idioma.ve { opacity: 1; transform: none; pointer-events: auto; }
+  .ob-rot { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--fraco); margin-bottom: 12px; }
+  .ob-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ob-ops button { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; text-align: left; padding: 16px; border-radius: 12px;
+    background: var(--painel); border: 1px solid var(--linha); color: var(--texto); cursor: pointer; font: inherit; transition: border-color .15s, background .15s, transform .15s; }
+  .ob-ops button b { font-size: 16px; }
+  .ob-ops button small { color: var(--fraco); font-size: 12px; line-height: 1.35; }
+  .ob-ops button:hover, .ob-ops button:focus-visible { outline: none; border-color: var(--destaque); background: color-mix(in srgb, var(--destaque) 10%, var(--painel)); transform: translateY(-1px); }
+  .ob-dica { display: block; margin-top: 14px; color: var(--fraco); font-size: 11.5px; }
+  @media (prefers-reduced-motion: reduce) { .ob-tela, .ob-idioma, .ob-autor, .ob-logo i[data-t] { transition: none; } }
+
+  /* ---------- mini tutorial ---------- */
+  .ob-tut { position: fixed; inset: 0; z-index: 45; opacity: 0; transition: opacity .22s; }
+  .ob-tut.aberta { opacity: 1; }
+  .ob-tut.saindo { opacity: 0; }
+  .ob-foco { position: fixed; border-radius: 12px; box-shadow: 0 0 0 9999px #000000b3, 0 0 0 2px var(--destaque); transition: all .3s cubic-bezier(.3,.7,.2,1); pointer-events: none; }
+  .ob-card { position: fixed; width: 300px; padding: 16px 18px 14px; border-radius: 14px; background: var(--painel); border: 1px solid color-mix(in srgb, var(--destaque) 45%, transparent);
+    box-shadow: 0 18px 40px #0009; color: var(--texto); transition: left .3s cubic-bezier(.3,.7,.2,1), top .3s cubic-bezier(.3,.7,.2,1); }
+  .ob-passo { font-size: 11px; color: var(--destaque); letter-spacing: .06em; }
+  .ob-titulo { margin-top: 4px; font-size: 16px; font-weight: 700; }
+  .ob-texto { margin-top: 6px; font-size: 13px; line-height: 1.5; color: color-mix(in srgb, var(--texto) 80%, transparent); }
+  .ob-texto kbd { font: 11px 'Cascadia Code', Consolas, monospace; padding: 1px 5px; border-radius: 4px; background: var(--fundo); border: 1px solid var(--linha); }
+  .ob-am { color: #d29922; font-weight: 600; } .ob-vd { color: #3fb950; font-weight: 600; } .ob-lj { color: #ff7a45; font-weight: 600; }
+  .ob-botoes { display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end; }
+  .ob-botoes button { padding: 6px 14px; border-radius: 8px; border: 1px solid var(--linha); background: transparent; color: var(--texto); font: inherit; font-size: 12.5px; cursor: pointer; }
+  .ob-botoes .ob-pular { margin-right: auto; border-color: transparent; color: var(--fraco); padding-left: 0; }
+  .ob-botoes .ob-prox { background: var(--destaque); border-color: var(--destaque); color: var(--sobre); font-weight: 600; }
+  .ob-botoes button:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -471,6 +523,7 @@
   <script src="i18n.js"></script>
   <script src="temas.js"></script>
   <script src="letreiro.js"></script>
+  <script src="onboarding.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

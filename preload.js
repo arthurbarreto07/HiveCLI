@@ -2,6 +2,11 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('term', {
   config: () => ipcRenderer.invoke('config'),
+  idioma: {
+    info: () => ipcRenderer.invoke('idioma:info'),
+    definir: (lang) => ipcRenderer.invoke('idioma:definir', lang),
+  },
+  tutorialVisto: () => ipcRenderer.invoke('tutorial:visto'),
   abrir: (opts) => ipcRenderer.invoke('sessao:abrir', opts),
   fechar: (id) => ipcRenderer.send('sessao:fechar', id),
   historico: () => ipcRenderer.invoke('historico'),

@@ -14,12 +14,16 @@ const config = (() => {
 let IDIOMA_APP = null;
 function idiomaApp() {
   if (IDIOMA_APP) return IDIOMA_APP;
-  const pedido = process.env.HIVE_IDIOMA || config.idiomaApp || 'auto';
+  // a escolha feita no próprio Hive (tela de boas-vindas ou menu 🎨) vale mais que o config
+  const pedido = process.env.HIVE_IDIOMA || lerPrefs().idiomaApp || config.idiomaApp || 'auto';
   const sistema = (() => { try { return app.getPreferredSystemLanguages?.()[0] || app.getLocale(); } catch { return 'en'; } })();
   IDIOMA_APP = pedido === 'auto' ? (/^pt/i.test(sistema) ? 'pt' : 'en') : (pedido === 'pt' ? 'pt' : 'en');
   return IDIOMA_APP;
 }
 const EN = () => idiomaApp() === 'en';
+// preferências escolhidas na própria interface (ficam por PC, fora do git)
+const ARQ_PREFS = () => path.join(app.getPath('userData'), 'preferencias.json');
+function lerPrefs() { try { return JSON.parse(fs.readFileSync(ARQ_PREFS(), 'utf8')); } catch { return {}; } }
 // idioma das respostas do Claude: "auto" acompanha a interface
 const idiomaRespostas = () => (!config.idioma || config.idioma === 'auto' ? (EN() ? 'english' : 'portuguese') : config.idioma);
 const PASTA_PROJETOS = path.join(os.homedir(), '.claude', 'projects');
@@ -552,6 +556,30 @@ ipcMain.handle('config', () => ({
   _casa: os.homedir(),
   _buildWindows: process.platform === 'win32' ? Number(require('os').release().split('.')[2]) || 0 : 0,
 }));
+// idioma: na primeira abertura a pessoa escolhe; depois dá pra trocar pelo menu 🎨
+ipcMain.handle('idioma:info', () => ({
+  atual: idiomaApp(),
+  escolhido: !!(process.env.HIVE_IDIOMA || process.env.HIVE_TESTE || lerPrefs().idiomaApp || (config.idiomaApp && config.idiomaApp !== 'auto')),
+  tutorialVisto: !!(process.env.HIVE_TESTE || lerPrefs().tutorialVisto),
+}));
+ipcMain.handle('tutorial:visto', () => {
+  try { fs.writeFileSync(ARQ_PREFS(), JSON.stringify({ ...lerPrefs(), tutorialVisto: true }, null, 2)); } catch {}
+  return true;
+});
+ipcMain.handle('idioma:definir', (_e, lang) => {
+  lang = lang === 'en' ? 'en' : 'pt';
+  const mudou = lang !== idiomaApp();
+  try { fs.writeFileSync(ARQ_PREFS(), JSON.stringify({ ...lerPrefs(), idiomaApp: lang }, null, 2)); } catch {}
+  IDIOMA_APP = null;
+  if (mudou && win && !win.isDestroyed()) {
+    // a interface recarrega no outro idioma; as sessões abertas voltam pelo "restaurar workspace"
+    for (const s of sessoes.values()) { try { s.pty.kill(); } catch {} }
+    sessoes.clear();
+    try { soltarDesktop(); } catch {}
+    setTimeout(() => win.loadFile(path.join(__dirname, 'index.html'), { query: { lang: idiomaApp() } }), 50);
+  }
+  return mudou;
+});
 ipcMain.handle('sessao:abrir', (_e, opts) => abrirSessao(opts || {}));
 ipcMain.handle('historico', () => listarHistorico());
 ipcMain.handle('ativas', () => listarAtivas());
