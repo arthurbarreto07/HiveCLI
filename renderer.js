@@ -19,8 +19,8 @@
   let slots = [null];        // id da sessão em cada painel
   let slotFoco = 0;
 
-  const NOME_AGENTE = { claude: 'Claude', codex: 'Codex', web: 'Claude Desktop' };
-  const ehTerminal = (s) => s && !s.web;
+  const NOME_AGENTE = { claude: 'Claude', codex: 'Codex', web: 'Claude Desktop', remoto: 'Remote Control' };
+  const ehTerminal = (s) => s && !s.web && !s.pagina;
   const nomePasta = (p) => (p ? p.split(/[\\/]/).filter(Boolean).pop() : '');
   const tempo = (ms) => {
     const s = (Date.now() - ms) / 1000;
@@ -505,11 +505,16 @@
           <span class="ag ag-${s.info.agente}">${NOME_AGENTE[s.info.agente] || s.info.agente}</span>
           <span class="slot-titulo">${esc(tituloDe(id))}</span>
           ${s.web ? '<button class="mini recarregar" title="Soltar: o Claude Desktop volta a ser uma janela separada">⇱ Soltar</button>' : ''}
+          ${s.pagina ? '<button class="mini atualizar-pag" title="Recarregar a lista de sessões">⟳ Atualizar</button>' : ''}
           ${ehTerminal(s) && outros.length ? '<button class="mini enviar" title="Enviar o texto selecionado para outro painel">Enviar ▸</button>' : ''}
           <button class="mini fechar-slot" title="Fechar">✕</button>`;
         const corpo = document.createElement('div');
         corpo.className = 'slot-corpo';
-        if (s.web) corpo.dataset.web = id; else corpo.appendChild(s.painel);
+        if (s.web) corpo.dataset.web = id;
+        else if (s.pagina) corpo.dataset.pagina = id; // a página fica por cima, no lugar (mover recarregaria)
+        else corpo.appendChild(s.painel);
+        const atu = topo.querySelector('.atualizar-pag');
+        if (atu) atu.onclick = (e) => { e.stopPropagation(); try { s.wv.reload(); } catch {} };
         const rec = topo.querySelector('.recarregar');
         if (rec) rec.onclick = (e) => { e.stopPropagation(); fecharSessao(id); };
         slot.appendChild(topo);
@@ -525,10 +530,13 @@
           <button data-ag="claude"><b>＋ Claude</b></button>
           <button data-ag="codex"><b>＋ Codex</b></button>
           <button data-ag="web"><b>＋ Claude Desktop</b></button>
+          <button data-ag="remoto"><b>＋ Remote Control de outro PC</b></button>
           <small>ou clique numa sessão da lista</small>`;
         vazio.querySelectorAll('button').forEach((b) => (b.onclick = (e) => {
           e.stopPropagation(); slotFoco = i;
-          if (b.dataset.ag === 'web') novoDesktop(); else novaSessao({ agente: b.dataset.ag });
+          if (b.dataset.ag === 'web') novoDesktop();
+          else if (b.dataset.ag === 'remoto') novoRemoto();
+          else novaSessao({ agente: b.dataset.ag });
         }));
         slot.appendChild(topo);
         slot.appendChild(vazio);
@@ -549,6 +557,7 @@
   // ou se tem uma janela/menu do Hive aberto por cima, que ficaria escondido atrás do app)
   let ultimaPos = '';
   function posicionarWeb() {
+    posicionarPaginas();
     for (const s of abertas.values()) {
       if (!s.web || !s.pronto) continue;
       const corpo = document.querySelector(`#area .slot-corpo[data-web="${s.info.id}"]`);
@@ -655,6 +664,43 @@
   // menus e janelas do Hive ficariam por baixo do app: confere de tempos em tempos
   setInterval(() => posicionarWeb(), 400);
 
+  // ---------- Remote Control de outro PC (claude.ai/code num painel, sem o Claude Desktop) ----------
+  // As sessões de Remote Control continuam rodando no PC onde nasceram; aqui você só conversa com elas.
+  // O login fica guardado no Hive (partição própria), a página não tem acesso ao Node.
+  let remotoSeq = 0;
+  const versaoChrome = (navigator.userAgent.match(/Chrome\/([\d.]+)/) || [])[1] || '130.0.0.0';
+  // navegador "normal": com Electron no user agent o login do Google recusa
+  const UA_NAVEGADOR = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${versaoChrome} Safari/537.36`;
+  function novoRemoto() {
+    const ja = [...abertas.values()].find((s) => s.pagina);
+    if (ja) { mostrar(ja.info.id); return; }
+    const id = `remoto${++remotoSeq}`;
+    const painel = document.createElement('div');
+    painel.className = 'painel-web';
+    const wv = document.createElement('webview');
+    wv.setAttribute('partition', 'persist:claudeai');
+    wv.setAttribute('useragent', UA_NAVEGADOR);
+    wv.setAttribute('allowpopups', '');
+    wv.setAttribute('src', 'https://claude.ai/code');
+    painel.appendChild(wv);
+    document.body.appendChild(painel);
+    const info = { id, agente: 'remoto', titulo: 'Remote Control', pasta: 'claude.ai/code', viva: true };
+    abertas.set(id, { info, painel, pagina: true, wv });
+    mostrar(id);
+  }
+  // a página fica numa camada fixa, desenhada em cima do painel onde ela está
+  function posicionarPaginas() {
+    const cobre = document.querySelector('.fundo-modal, .menu-enviar, .renomear');
+    for (const s of abertas.values()) {
+      if (!s.pagina) continue;
+      const corpo = document.querySelector(`#area .slot-corpo[data-pagina="${s.info.id}"]`);
+      const r = corpo?.getBoundingClientRect();
+      if (!corpo || cobre || !r || r.width < 20 || r.height < 20) { s.painel.style.display = 'none'; continue; }
+      Object.assign(s.painel.style, { display: 'block', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    }
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(posicionarPaginas));
+
   // ---------- ponte entre painéis ----------
   function menuEnviar(deId, botao) {
     document.querySelectorAll('.menu-enviar').forEach((m) => m.remove());
@@ -734,7 +780,7 @@
     }
 
     const info = await window.term.abrir({ ...opts, cols: 100, rows: 30 });
-    const s = { info, xterm, fit, painel, fim, tudo: false, teleport: !!opts.teleport };
+    const s = { info, xterm, fit, painel, fim, tudo: false };
     mic.onclick = async (e) => {
       e.stopPropagation();
       if (!info.viva) return;
@@ -949,7 +995,7 @@
         titulo: tituloDe(id),
         pasta: info.pasta,
         status,
-        origem: info.agente === 'claude' ? 'nexus' : info.agente === 'web' ? 'desktop' : info.agente,
+        origem: info.agente === 'claude' ? 'nexus' : info.agente === 'web' ? 'desktop' : info.agente === 'remoto' ? 'outro pc' : info.agente,
         rc: info.remoteControl,
         ativo: id === ativa,
         visivel: slots.includes(id),
@@ -1193,6 +1239,7 @@
     for (const id of slots.filter((x) => x && abertas.has(x))) {
       const s = abertas.get(id);
       if (s.web) { itens.push({ agente: 'web', titulo: 'Claude Desktop' }); continue; }
+      if (s.pagina) { itens.push({ agente: 'remoto', titulo: 'Remote Control' }); continue; }
       if (!s.info.viva) continue;
       const r = ativasPc.find((a) => a.nexusId === id);
       itens.push({
@@ -1216,7 +1263,7 @@
       fundo.className = 'fundo-modal';
       const lista = w.itens.map((i) => `<div class="op" style="cursor:default"><div class="txt">
         <div class="titulo">${i.agente === 'web' ? '✳ ' : i.agente === 'codex' ? '◆ ' : ''}${esc(i.titulo || 'Sessão')}</div>
-        <div class="meta">${esc(i.agente === 'web' ? 'app do Claude, encaixado' : `${NOME_AGENTE[i.agente] || i.agente} · ${nomePasta(i.cwd)}`)}${i.remoteControl ? ' · ◉ Remote Control' : ''}</div></div></div>`).join('');
+        <div class="meta">${esc(i.agente === 'remoto' ? 'sessões de outros PCs (claude.ai)' : i.agente === 'web' ? 'app do Claude, encaixado' : `${NOME_AGENTE[i.agente] || i.agente} · ${nomePasta(i.cwd)}`)}${i.remoteControl ? ' · ◉ Remote Control' : ''}</div></div></div>`).join('');
       fundo.innerHTML = `
         <div class="modal" style="max-width:440px">
           <div class="modal-topo">
@@ -1253,6 +1300,7 @@
       if (lay > 1) slotFoco = Math.min(foco++, layout - 1);
       try {
         if (i.agente === 'web') await novoDesktop();
+        else if (i.agente === 'remoto') novoRemoto();
         else if (i.agente === 'codex') await novaSessao({ agente: 'codex', cwd: i.cwd });
         else if (i.sessionId) await novaSessao({ resumeId: i.sessionId, cwd: i.cwd, titulo: i.titulo, remoteControl: i.remoteControl });
         else await novaSessao({ cwd: i.cwd, remoteControl: i.remoteControl });
@@ -1307,24 +1355,8 @@
     const s = abertas.get(id);
     if (!s) return;
     s.xterm.write(data);
-    if (s.teleport && !s.avisoRC) {
-      // "Trazer da nuvem" numa sessão de Remote Control: o Claude só diz em inglês que não dá.
-      // Explica em português e aponta onde ela está.
-      s.bufTp = ((s.bufTp || '') + data.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '')).slice(-3000);
-      if (/teleport\s*this\s*Remote\s*Control\s*session/i.test(s.bufTp)) avisoRemoteControl(s); // o ConPTY pode quebrar a linha só com códigos de cursor
-    }
   });
-  function avisoRemoteControl(s) {
-    s.avisoRC = true;
-    const en = window.IDIOMA === 'en';
-    const caixa = document.createElement('div');
-    caixa.className = 'dica-painel';
-    caixa.innerHTML = en
-      ? '<b>This is a Remote Control session.</b> It runs on a computer, not in the cloud, so there is nothing to bring from there.<br>If it runs on this PC, open it from <b>In the background</b> in the sidebar. If it runs on another PC, continue it there or in the Claude app.<button>Got it</button>'
-      : '<b>Essa é uma sessão de Remote Control.</b> Ela roda num computador, não na nuvem, então não tem o que trazer de lá.<br>Se ela roda neste PC, abra pelo card em <b>Em segundo plano</b>, na barra lateral. Se roda em outro PC, continue por lá ou pelo app do Claude.<button>Entendi</button>';
-    caixa.querySelector('button').onclick = (e) => { e.stopPropagation(); caixa.remove(); };
-    s.painel.appendChild(caixa);
-  }
+
   window.term.onExit(({ id }) => {
     const s = abertas.get(id);
     if (!s) return;
@@ -1385,7 +1417,7 @@
     }).observe(document.body, { childList: true });
   };
   $('pastaBtn').onclick = async () => { const p = await window.term.escolherPasta(); if (p) novaSessao({ cwd: p }); };
-  $('nuvemBtn').onclick = () => novaSessao({ teleport: true, titulo: 'Da nuvem' });
+  $('nuvemBtn').onclick = () => novoRemoto();
   $('projetoMais').onclick = () => abrirJanelaProjeto(null);
   $('atualizarBtn').onclick = carregarHistorico;
   $('busca').oninput = desenharRecentes;
@@ -1443,4 +1475,5 @@
   guardarWorkspace();
   // só pra teste automático (variável HIVE_TESTE=web): abre o painel do claude.ai ao lado
   if (cfg._teste === 'web') { mudarLayout(2); slotFoco = 1; novoDesktop(); }
+  if (cfg._teste === 'remoto') { mudarLayout(2); slotFoco = 1; novoRemoto(); }
 })();

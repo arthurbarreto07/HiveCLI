@@ -321,7 +321,8 @@
   .painel:hover .mic-pane, .mic-pane:focus-visible { opacity: 1; }
   .mic-pane:hover { color: var(--destaque); border-color: color-mix(in srgb, var(--destaque) 50%, transparent); }
   .mic-pane.on { opacity: 1; color: #ff5f56; border-color: #ff5f5680; animation: pulsa 1.2s ease-in-out infinite; }
-  .painel-web { position: fixed; display: none; z-index: 5; background: #fff; }
+  .painel-web { position: fixed; display: none; z-index: 5; background: var(--fundo); }
+  .ag-remoto { color: #7ee787; }
   .painel-web webview { width: 100%; height: 100%; display: flex; }
   .ag-web { color: #d2a8ff; }
   .painel { position: absolute; inset: 0; padding: 8px 4px 4px 12px; display: flex; flex-direction: column; }
@@ -405,14 +406,6 @@
   .fim button:hover { background: var(--destaque); color: #000; }
   #boasvindas { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; color: var(--fraco); }
   #boasvindas b { color: var(--texto); font-size: 22px; letter-spacing: .2em; }
-  /* aviso explicativo por cima do painel (ex.: Remote Control em "Trazer da nuvem") */
-  .dica-painel { position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 6; padding: 14px 16px; border-radius: 12px; font-family: 'Segoe UI', Inter, system-ui, sans-serif;
-    background: var(--painel); border: 1px solid color-mix(in srgb, var(--destaque) 55%, transparent); color: var(--texto);
-    font-size: 13px; line-height: 1.55; box-shadow: 0 12px 32px #0008; animation: dicaEntra .25s ease-out; }
-  .dica-painel b { color: var(--destaque); font-weight: 600; }
-  .dica-painel button { display: block; margin-top: 10px; padding: 5px 14px; border-radius: 8px; border: 0; cursor: pointer;
-    background: var(--destaque); color: var(--sobre); font: inherit; font-weight: 600; }
-  @keyframes dicaEntra { from { opacity: 0; transform: translateY(8px); } }
 </style>
 </head>
 <body>
@@ -445,7 +438,7 @@
       <div class="novas">
         <button class="principal" id="novaBtn" title="Botão direito: Codex, Remote Control, Claude Desktop"><span class="ic">＋</span>Nova sessão <small style="margin-left:auto;opacity:.6">Ctrl+T</small></button>
         <button id="pastaBtn"><span class="ic">▤</span>Nova em outra pasta…</button>
-        <button id="nuvemBtn" title="Lista as sessões que rodam na nuvem (claude.ai/code) e traz uma pra cá"><span class="ic">☁</span>Trazer da nuvem…</button>
+        <button id="nuvemBtn" title="Converse com as sessões de Remote Control que rodam nos seus outros computadores (claude.ai/code, sem abrir o Claude Desktop)"><span class="ic">◉</span>Remote Control de outro PC…</button>
       </div>
 
       <div class="secao" id="projetosTitulo">PROJETOS <button id="projetoMais" title="Novo projeto">＋</button></div>

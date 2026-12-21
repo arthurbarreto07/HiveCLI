@@ -71,8 +71,8 @@ Busque e retome qualquer conversa antiga, abra uma cópia de uma que está rodan
 ### 🖥️ Claude Desktop dentro do Hive CLI
 Encaixe o app Claude Desktop de verdade num painel, com ferramentas, arquivos e extensões funcionando.
 
-### ☁️ Remote Control e nuvem
-Abra sessões com Remote Control ou traga uma sessão da nuvem para o seu PC com um clique. O Codex CLI também funciona.
+### ◉ Remote Control de qualquer PC
+Abra sessões com Remote Control e converse com as que rodam nos seus outros computadores direto no Hive, sem precisar do Claude Desktop. O Codex CLI também funciona.
 
 ### 🎨 Temas
 Hive, Dracula, Escuro, One Dark, Tokyo Night, Catppuccin, Nord, Gruvbox, GitHub Dark e Solarized. Passe o mouse para ver a prévia e clique para aplicar: a interface inteira e todos os terminais abertos trocam na hora.

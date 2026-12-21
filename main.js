@@ -536,7 +536,7 @@ function criarJanela() {
   });
   iconeNaBarra();
   if (process.env.HIVE_GRAVAR) require('./demo/gravar')(win, process.env.HIVE_GRAVAR); // prints do README
-  win.loadFile('index.html', { query: { lang: idiomaApp() } });
+  win.loadFile(path.join(__dirname, 'index.html'), { query: { lang: idiomaApp() } });
   win.on('close', () => { try { embutir?.soltar(); } catch {} });
   // o Desktop é uma janela à parte: acompanha o Hive quando ele anda ou muda de tamanho
   for (const ev of ['move', 'resize', 'maximize', 'unmaximize', 'restore']) win.on(ev, () => { try { aplicarPosDesktop(); } catch {} });

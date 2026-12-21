@@ -71,8 +71,8 @@ Search and resume any past conversation, fork one that is running elsewhere, ren
 ### 🖥️ Claude Desktop inside
 Dock the real Claude Desktop app into a pane, with its tools, files and extensions intact.
 
-### ☁️ Remote Control & cloud
-Start sessions with Remote Control, or pull a cloud session to your machine with one click. Codex CLI works too.
+### ◉ Remote Control, from any PC
+Start sessions with Remote Control and chat with the ones running on your other computers right inside Hive, no Claude Desktop needed. Codex CLI works too.
 
 ### 🎨 Themes
 Hive, Dracula, Dark, One Dark, Tokyo Night, Catppuccin, Nord, Gruvbox, GitHub Dark and Solarized. Hover to preview, click to apply: the whole UI and every open terminal switch instantly.

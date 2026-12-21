@@ -11,7 +11,11 @@
 
   const EXATO = {
     // barra lateral e topo
-    'Nova sessão': 'New session', 'Nova em outra pasta…': 'New in another folder…', 'Trazer da nuvem…': 'Bring from the cloud…',
+    'Nova sessão': 'New session', 'Nova em outra pasta…': 'New in another folder…', 'Remote Control de outro PC…': 'Remote Control from another PC…',
+    '＋ Remote Control de outro PC': '＋ Remote Control from another PC',
+    '⟳ Atualizar': '⟳ Refresh', 'Recarregar a lista de sessões': 'Reload the session list',
+    'outro pc': 'other pc',
+    'Converse com as sessões de Remote Control que rodam nos seus outros computadores (claude.ai/code, sem abrir o Claude Desktop)': 'Chat with the Remote Control sessions running on your other computers (claude.ai/code, no Claude Desktop needed)',
     'PROJETOS': 'PROJECTS', 'ABERTAS': 'OPEN', 'RECENTES': 'RECENT', 'Buscar sessão…': 'Search sessions…',
     'Uso do plano…': 'Plan usage…', 'Uso indisponível': 'Usage unavailable', 'Carregando…': 'Loading…',
     'Dividir a tela (Ctrl+1 a Ctrl+4)': 'Split the screen (Ctrl+1 to Ctrl+4)', '1 painel': '1 pane', '2 painéis': '2 panes',
