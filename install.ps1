@@ -86,7 +86,10 @@ function Logo {
   $frase = T 'a central de comando do Claude Code' 'the command center for Claude Code'
   [Console]::Write("`n  $B$TXT" + 'Hive CLI' + "$RST$DIM  ·  ")
   foreach ($ch in [char[]]$frase) { [Console]::Write($ch); Start-Sleep -Milliseconds 10 }
-  [Console]::Write("$RST`n  $DIM" + 'github.com/arthurbarreto07/HiveCLI' + "$RST`n`n")
+  # autoria: no Windows Terminal o link do GitHub fica clicável (OSC 8)
+  $gh = 'github.com/arthurbarreto07'
+  $link = if ($BONITO) { "$E]8;;https://$gh$E\$gh$E]8;;$E\" } else { $gh }
+  [Console]::Write("$RST`n  $DIM$(T 'feito por' 'made by') $RST$B$LAR" + 'Arthur Barreto' + "$RST$DIM  ·  $RST$TXT$link$RST`n`n")
 }
 
 # ---------- passos com spinner ----------

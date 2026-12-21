@@ -33,6 +33,11 @@ let proximoId = 1;
 // acha o executável no PATH (o node-pty no Windows precisa do caminho completo)
 function resolverComando(cmd) {
   if (path.isAbsolute(cmd) && fs.existsSync(cmd)) return cmd;
+  // o claude do instalador oficial (exe nativo) tem prioridade sobre atalhos do npm/bun no PATH
+  if (cmd === 'claude' && process.platform === 'win32') {
+    const nativo = path.join(os.homedir(), '.local', 'bin', 'claude.exe');
+    if (fs.existsSync(nativo)) return nativo;
+  }
   const exts = (process.env.PATHEXT || '.EXE;.CMD;.BAT').split(';').map((e) => e.toLowerCase());
   const pastas = [
     ...(process.env.PATH || '').split(path.delimiter),
@@ -71,7 +76,11 @@ function abrirSessao({ agente = 'claude', cwd, resumeId, fork, teleport, remoteC
       // status line própria: além do texto, grava os limites de uso pro anel da barra lateral
       const idioma = idiomaRespostas();
       const statusLine = { type: 'command', command: `node "${path.join(__dirname, 'statusline.js').replace(/\\/g, '/')}" "${ARQ_USO_SL().replace(/\\/g, '/')}"` };
-      args.push('--settings', JSON.stringify({ language: idioma, statusLine }));
+      // vai num arquivo, não como texto: JSON com aspas na linha de comando se perde quando o claude
+      // passa por um atalho (claude.cmd do npm, shim do bun…) e vira "error: Script not found"
+      const arqSettings = path.join(app.getPath('userData'), 'hive-settings.json');
+      try { fs.writeFileSync(arqSettings, JSON.stringify({ language: idioma, statusLine }, null, 2)); args.push('--settings', arqSettings); }
+      catch { args.push('--settings', JSON.stringify({ language: idioma, statusLine })); }
       args.push('--append-system-prompt', idioma === 'portuguese' ? 'Sempre responda em português do Brasil.' : `Always answer in ${idioma}.`);
     }
     if (resumeId) args.push('--resume', resumeId);
