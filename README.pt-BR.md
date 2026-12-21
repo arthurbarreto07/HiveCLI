@@ -181,11 +181,19 @@ Dê dois cliques em **Hive CLI**. Aperte <kbd>Ctrl</kbd>+<kbd>T</kbd> para abrir
 
 ### Atualizar
 
+Rode o mesmo comando de instalação de novo. Ele atualiza o Hive e mantém suas configurações:
+
 ```powershell
-cd $HOME\HiveCLI
-git pull
-npm install
+irm https://raw.githubusercontent.com/arthurbarreto07/HiveCLI/main/install.ps1 | iex
 ```
+
+### Desinstalar
+
+```powershell
+$env:HIVE_LANG = 'pt'; irm https://raw.githubusercontent.com/arthurbarreto07/HiveCLI/main/uninstall.ps1 | iex
+```
+
+Remove a pasta do Hive e os atalhos dele, e pergunta antes de apagar seus dados do Hive (projetos, nomes das sessões, preferências). Node.js, Git, Claude Code e suas conversas do Claude nunca são apagados.
 
 ## ⌨️ Atalhos de teclado
 

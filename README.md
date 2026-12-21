@@ -181,11 +181,19 @@ Double-click **Hive CLI**. Press <kbd>Ctrl</kbd>+<kbd>T</kbd> for a new session 
 
 ### Updating
 
+Run the same one-liner again. It updates Hive and keeps your settings:
+
 ```powershell
-cd $HOME\HiveCLI
-git pull
-npm install
+irm https://raw.githubusercontent.com/arthurbarreto07/HiveCLI/main/install.ps1 | iex
 ```
+
+### Uninstalling
+
+```powershell
+irm https://raw.githubusercontent.com/arthurbarreto07/HiveCLI/main/uninstall.ps1 | iex
+```
+
+Removes the Hive folder and its shortcuts, and asks before deleting your Hive data (projects, session names, preferences). Node.js, Git, Claude Code and your Claude conversations are never touched.
 
 ## ⌨️ Keyboard
 
