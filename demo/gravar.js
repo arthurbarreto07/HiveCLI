@@ -12,6 +12,24 @@ module.exports = async function gravar(win, pasta) {
   win.center();
   const print = async (nome) => fs.writeFileSync(path.join(pasta, nome), (await win.webContents.capturePage()).toPNG());
 
+  // vídeo a 30 fps (offscreen): HIVE_FILMAR=boas-vindas|sessoes, salva em HIVE_FILMAR_ARQ
+  if (process.env.HIVE_FILMAR) {
+    const js = (c) => win.webContents.executeJavaScript(c).catch(() => {});
+    const arq = process.env.HIVE_FILMAR_ARQ;
+    if (process.env.HIVE_FILMAR === 'boas-vindas') {
+      js(`window.hiveBoasVindas('en')`);
+      await dormir(120);
+      const parar = require('./filmar')(win, arq);
+      await dormir(6500);
+      await parar();
+    } else {
+      const parar = require('./filmar')(win, arq);
+      await dormir(Number(process.env.HIVE_FILMAR_SEG || 17) * 1000);
+      await parar();
+    }
+    app.quit(); return;
+  }
+
   // só as telas novas (boas-vindas, tutorial, Remote Control): HIVE_GRAVAR_NOVOS=1
   if (process.env.HIVE_GRAVAR_NOVOS) { await novos(win, pasta, print); app.quit(); return; }
 

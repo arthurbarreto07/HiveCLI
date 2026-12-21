@@ -21,14 +21,19 @@ fs.mkdirSync(QUADROS, { recursive: true });
 
 app.whenReady().then(async () => {
   const win = new BrowserWindow({ useContentSize: true, width: 1100, height: 640, show: true, frame: false, backgroundColor: '#0d0f14',
-    webPreferences: { nodeIntegration: true, contextIsolation: false } });
+    webPreferences: { nodeIntegration: true, contextIsolation: false, offscreen: process.argv.some((x) => x.startsWith('--video=')) } });
   await win.loadFile(path.join(__dirname, 'terminal.html'));
   await dormir(700);
   const escrever = (t) => win.webContents.send('escrever', t);
+  const VID = process.argv.find((x) => x.startsWith('--video='))?.slice(8);
+  const marcas = {};
+  let parar = null;
+  if (VID) { parar = require('./filmar')(win, VID); await dormir(400); }
+  const marcar = (n) => { if (parar && !(n in marcas)) marcas[n] = parar.desde(); };
 
   // captura contínua, marcando a fase (a espera do npm é acelerada no GIF)
   const quadros = [];
-  let fase = 'inicio', gravando = true;
+  let fase = 'inicio', gravando = !process.argv.some((x) => x.startsWith('--video='));
   (async () => {
     while (gravando) {
       const t = Date.now();
@@ -52,14 +57,16 @@ app.whenReady().then(async () => {
   let terminou = false;
   p.onData((d) => {
     for (const c of caminhos) d = d.split(c).join('C:\\Users\\you\\HiveCLI');
-    if (/Installing dependencies/.test(d) && fase === 'rodando') fase = 'npm';
-    if (/✓[\s\S]{0,24}Installing dependencies/.test(d)) fase = 'depois';
+    if (/Installing dependencies/.test(d) && fase === 'rodando') { fase = 'npm'; marcar('npm'); }
+    if (/✓[\s\S]{0,24}Installing dependencies/.test(d)) { fase = 'depois'; marcar('npmFim'); }
+    if (/All set/.test(d)) marcar('pronto');
     if (fase === 'depois' && /PS C:\\Users\\you> $/.test(d.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, ''))) terminou = true;
     escrever(d);
   });
   await dormir(2500); // PowerShell abrindo
   quadros.length = 0; // começa o GIF já com o prompt na tela
   await dormir(600);
+  marcar('digitar');
   // o comando real do README (instalador publicado no GitHub)
   for (const ch of 'irm https://raw.githubusercontent.com/arthurbarreto07/HiveCLI/main/install.ps1 | iex') {
     p.write(ch); await dormir(16);
@@ -72,6 +79,13 @@ app.whenReady().then(async () => {
   gravando = false;
   await dormir(300);
   try { p.kill(); } catch {}
+  if (VID) {
+    marcar('fim'); await parar();
+    fs.writeFileSync(VID.replace(/\.mp4$/, '.json'), JSON.stringify(marcas, null, 2));
+    console.log('vídeo:', VID, marcas);
+    try { fs.rmSync(DEST, { recursive: true, force: true }); } catch {}
+    app.quit(); return;
+  }
 
   // monta o GIF: durações reais, mas a espera do npm fica 7x mais curta
   const lista = [];

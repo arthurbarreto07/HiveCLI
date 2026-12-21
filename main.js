@@ -536,6 +536,7 @@ function criarJanela() {
       contextIsolation: true,
       nodeIntegration: false,
       webviewTag: true, // painel do claude.ai
+      offscreen: !!(process.env.HIVE_TESTE && process.env.HIVE_FILMAR), // vídeo do README (demo/filmar.js)
     },
   });
   iconeNaBarra();
