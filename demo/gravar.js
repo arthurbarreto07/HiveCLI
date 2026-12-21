@@ -16,7 +16,22 @@ module.exports = async function gravar(win, pasta) {
   if (process.env.HIVE_FILMAR) {
     const js = (c) => win.webContents.executeJavaScript(c).catch(() => {});
     const arq = process.env.HIVE_FILMAR_ARQ;
-    if (process.env.HIVE_FILMAR === 'boas-vindas') {
+    if (process.env.HIVE_FILMAR === 'temas') {
+      // sessões já trabalhando; abre o menu de temas e passa o mouse por cada um (prévia ao vivo)
+      await dormir(15000);
+      await js(`document.getElementById('usoPop').hidden = true; document.getElementById('temaBtn').click()`);
+      await dormir(400);
+      const parar = require('./filmar')(win, arq);
+      await dormir(700);
+      const n = await js(`document.querySelectorAll('.menu-ctx button').length`);
+      for (let i = 1; i < Math.min(10, n); i++) {
+        await js(`document.querySelectorAll('.menu-ctx button')[${i}].dispatchEvent(new MouseEvent('mouseenter'))`);
+        await dormir(620);
+      }
+      await js(`document.querySelectorAll('.menu-ctx button')[0].dispatchEvent(new MouseEvent('mouseenter'))`);
+      await dormir(700);
+      await parar();
+    } else if (process.env.HIVE_FILMAR === 'boas-vindas') {
       js(`window.hiveBoasVindas('en')`);
       await dormir(120);
       const parar = require('./filmar')(win, arq);

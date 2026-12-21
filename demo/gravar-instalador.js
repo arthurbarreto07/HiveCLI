@@ -52,14 +52,14 @@ app.whenReady().then(async () => {
   const p = pty.spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NoExit', '-ExecutionPolicy', 'Bypass', '-Command',
     "function prompt { 'PS C:\\Users\\you> ' }; Clear-Host"], {
     name: 'xterm-256color', cols: 106, rows: 26, cwd: os.homedir(),
-    env: { ...process.env, HIVE_DIR: DEST, HIVE_SEM_ATALHO: '1', HIVE_NAO_ABRIR: '1', HIVE_LANG: 'en', WT_SESSION: 'gif' },
+    env: { ...process.env, HIVE_DIR: DEST, HIVE_SEM_ATALHO: '1', HIVE_NAO_ABRIR: '1', HIVE_LANG: process.argv.includes('--pt') ? 'pt' : 'en', WT_SESSION: 'gif' },
   });
   let terminou = false;
   p.onData((d) => {
     for (const c of caminhos) d = d.split(c).join('C:\\Users\\you\\HiveCLI');
-    if (/Installing dependencies/.test(d) && fase === 'rodando') { fase = 'npm'; marcar('npm'); }
-    if (/✓[\s\S]{0,24}Installing dependencies/.test(d)) { fase = 'depois'; marcar('npmFim'); }
-    if (/All set/.test(d)) marcar('pronto');
+    if (/(?:Installing dependencies|Instalando depend)/.test(d) && fase === 'rodando') { fase = 'npm'; marcar('npm'); }
+    if (/✓[\s\S]{0,24}(?:Installing dependencies|Instalando depend)/.test(d)) { fase = 'depois'; marcar('npmFim'); }
+    if (/All set|Pronto!/.test(d)) marcar('pronto');
     if (fase === 'depois' && /PS C:\\Users\\you> $/.test(d.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, ''))) terminou = true;
     escrever(d);
   });

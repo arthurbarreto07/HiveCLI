@@ -20,9 +20,9 @@
 
 <br/><br/>
 
-**Uma linha no PowerShell e, cerca de um minuto depois, está pronto:**
+**▶ O tour em 35 segundos: instalação, primeira abertura, 4 sessões e temas**
 
-<img src="docs/instalador.gif" alt="O instalador de uma linha: confere Node.js, Git e Claude Code, baixa o Hive CLI e instala" width="88%"/>
+https://github.com/user-attachments/assets/ef9f3011-705b-4502-b417-33e50249a118
 
 </div>
 
