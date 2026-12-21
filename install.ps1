@@ -3,14 +3,14 @@
 #
 # Mostra o logo animado, instala o que faltar (Node.js, Git, Claude Code), baixa o Hive CLI,
 # roda o npm install e cria o atalho. Rodar de novo atualiza.
-# Opcional: HIVE_DIR (pasta de destino), HIVE_LANG (pt/en), HIVE_SEM_ATALHO=1, HIVE_NAO_ABRIR=1
+# Opcional: HIVE_DIR (pasta de destino), HIVE_LANG=pt (português; o padrão é inglês), HIVE_SEM_ATALHO=1, HIVE_NAO_ABRIR=1, HIVE_SEM_ESTRELA=1
 
 & {
 $ErrorActionPreference = 'Stop'
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {} # Windows 10 antigo
 $REPO = 'https://github.com/arthurbarreto07/HiveCLI.git'
 $DEST = if ($env:HIVE_DIR) { $env:HIVE_DIR } else { Join-Path $HOME 'HiveCLI' }
-$EM_PT = if ($env:HIVE_LANG) { $env:HIVE_LANG -eq 'pt' } else { (Get-UICulture).Name -like 'pt*' }
+$EM_PT = $env:HIVE_LANG -eq 'pt' # inglês por padrão; HIVE_LANG=pt pra português
 function T([string]$pt, [string]$en) { if ($EM_PT) { $pt } else { $en } } # $PT colidiria com $pt (PowerShell ignora maiúsculas)
 
 # ---------- terminal: UTF-8 e cores ANSI (o console antigo do Windows precisa ligar) ----------
@@ -186,6 +186,7 @@ try {
     throw (T "A pasta $DEST já existe e não é do Hive CLI. Apague ou escolha outra com `$env:HIVE_DIR." "Folder $DEST already exists and is not Hive CLI. Remove it or pick another with `$env:HIVE_DIR.")
   } else {
     Rodar (T 'Baixando o Hive CLI' 'Downloading Hive CLI') 'git' "clone --depth 1 $REPO `"$DEST`""
+    $primeiraVez = $true
   }
 
   # 3. dependências e atalho
@@ -203,6 +204,13 @@ try {
   }
   Write-Host ''
   [Console]::Write("$E[?25h")
+  # só na primeira instalação: convite (opcional) pra deixar uma estrela no repo
+  if ($primeiraVez -and -not $env:HIVE_NAO_ABRIR -and -not $env:HIVE_SEM_ESTRELA) {
+    Write-Host "  $LAR$(if ($BONITO) { '★' } else { '*' })$RST $(T 'Curtiu? Uma estrela no GitHub ajuda o Hive a chegar em mais gente.' 'Enjoying it? A star on GitHub helps Hive reach more people.')"
+    $r = Read-Host (T '  Abrir o GitHub para dar uma estrela? [S/n]' '  Open GitHub to leave a star? [Y/n]')
+    if ($r -notmatch '^[nN]') { Start-Process 'https://github.com/arthurbarreto07/HiveCLI' } else { Write-Host "  $DIM$(T 'Sem problema!' 'No worries!')$RST" }
+    Write-Host ''
+  }
   if (-not $env:HIVE_NAO_ABRIR) {
     $r = Read-Host (T '  Abrir agora? [S/n]' '  Open it now? [Y/n]')
     if ($r -notmatch '^[nN]') { Start-Process (Join-Path $DEST 'node_modules\electron\dist\electron.exe') -ArgumentList "`"$DEST`"" -WorkingDirectory $DEST }
