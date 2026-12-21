@@ -99,9 +99,13 @@ filho.on('exit', (code) => {
   const g = path.join(BASE, 'gravacao');
   const docs = path.join(RAIZ, 'docs');
   fs.mkdirSync(docs, { recursive: true });
-  for (const f of fs.readdirSync(g).filter((x) => x.endsWith('.png') && !x.startsWith('q'))) fs.copyFileSync(path.join(g, f), path.join(docs, f.replace('.png', SUF + '.png')));
+  for (const f of fs.readdirSync(g).filter((x) => x.endsWith('.png') && !/^[qb]\d/.test(x))) fs.copyFileSync(path.join(g, f), path.join(docs, f.replace('.png', SUF + '.png')));
+  // animação da tela de boas-vindas (HIVE_GRAVAR_NOVOS)
+  if (fs.existsSync(path.join(g, 'b0000.png'))) require('child_process').spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '7', '-i', path.join(g, 'b%04d.png'),
+    '-vf', 'tpad=stop_mode=clone:stop_duration=2.5,crop=iw:ih*0.62:0:ih*0.12,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:bayer_scale=4',
+    '-loop', '0', path.join(docs, 'boas-vindas.gif')], { stdio: 'inherit' });
   // GIF animado a partir dos quadros (se tiver ffmpeg)
-  const gif = TEMA ? { status: 1 } : require('child_process').spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '10', '-i', path.join(g, 'q%04d.png'),
+  const gif = TEMA || process.env.HIVE_GRAVAR_NOVOS ? { status: 1 } : require('child_process').spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '10', '-i', path.join(g, 'q%04d.png'),
     '-vf', 'scale=1200:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle',
     '-loop', '0', path.join(docs, `demo${SUF}.gif`)], { stdio: 'inherit' });
   console.log('prints copiados pra docs/' + (gif.status === 0 ? ` (+ demo${SUF}.gif)` : TEMA ? '' : ' (GIF não gerado: instale o ffmpeg)'));

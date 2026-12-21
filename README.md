@@ -18,6 +18,12 @@
 
 <img src="docs/demo-en.gif" alt="Hive CLI running four Claude Code sessions in a 2×2 grid, statuses changing live in the sidebar" width="100%"/>
 
+<br/><br/>
+
+**One line in PowerShell, about a minute later it's ready:**
+
+<img src="docs/instalador.gif" alt="The one-line installer: checks Node.js, Git and Claude Code, downloads Hive CLI and installs it" width="88%"/>
+
 </div>
 
 ---
@@ -77,8 +83,11 @@ Start sessions with Remote Control and chat with the ones running on your other 
 ### 🎨 Themes
 Hive, Dracula, Dark, One Dark, Tokyo Night, Catppuccin, Nord, Gruvbox, GitHub Dark and Solarized. Hover to preview, click to apply: the whole UI and every open terminal switch instantly.
 
+### 👋 First run
+A welcome screen lets you pick English or Português, then a 6-step tour shows where everything is. Replay it anytime from the 🎨 menu.
+
 ### 🌐 English & Português
-The interface follows your Windows language, or set it yourself with `idiomaApp`.
+Switch the language anytime from the 🎨 menu: the interface and Claude's answers follow it.
 
 </td>
 </tr>
@@ -96,6 +105,17 @@ The interface follows your Windows language, or set it yourself with `idiomaApp`
 </table>
 
 <img src="docs/temas.png" alt="Themes: Dracula, Tokyo Night, Nord, Gruvbox"/>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/boas-vindas.png" alt="Welcome screen with the language picker"/></td>
+<td width="50%"><img src="docs/tutorial-en.png" alt="The first-run tour"/></td>
+</tr>
+<tr>
+<td align="center"><sub>Welcome screen: pick your language</sub></td>
+<td align="center"><sub>A quick tour on the first run</sub></td>
+</tr>
+</table>
 
 <img src="docs/tela-en.png" alt="Four sessions in a 2×2 grid"/>
 <p align="center"><sub>Four agents, four statuses: working, finished, finished, waiting for permission.</sub></p>
@@ -273,6 +293,7 @@ Every screenshot and the GIF above come from a built-in demo with fake data, so 
 npm run demo              # open Hive CLI with sample sessions and projects
 npm run demo -- --gravar  # re-record docs/*.png and docs/demo.gif (needs ffmpeg)
 npm run demo -- --gravar --en   # same, with the English interface (*-en.png)
+node_modules\electron\dist\electron.exe demo\gravar-instalador.js   # re-record docs/instalador.gif
 ```
 
 The demo agent ([`demo/agente-demo.js`](demo/agente-demo.js)) plays a script instead of calling any AI.

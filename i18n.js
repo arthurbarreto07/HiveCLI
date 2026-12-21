@@ -107,6 +107,7 @@
     [/^Da última vez ficaram (\d+) sess(?:ão aberta|ões abertas)\. Quer abrir tudo de novo, com as conversas\?$/,
       (_, n) => `Last time you had ${pl(n, 'session', 'sessions')} open. Reopen them all, with their conversations?`],
     [/^Mensagem do (.+?) \(outro agente rodando ao lado, no painel "(.*?)"\):\n\n/s, (_, a, p) => `Message from ${a} (another agent running next to you, in the "${p}" pane):\n\n`],
+    [/^outro pc( · .*)?$/, (_, r = '') => `other pc${r.replace(/ · na tela$/, ' · on screen')}`],
     [/^(.*) · na tela$/, (_, r) => `${r} · on screen`],
     [/^Sessão (\d+)$/, (_, n) => `Session ${n}`],
   ];

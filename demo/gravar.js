@@ -12,6 +12,9 @@ module.exports = async function gravar(win, pasta) {
   win.center();
   const print = async (nome) => fs.writeFileSync(path.join(pasta, nome), (await win.webContents.capturePage()).toPNG());
 
+  // só as telas novas (boas-vindas, tutorial, Remote Control): HIVE_GRAVAR_NOVOS=1
+  if (process.env.HIVE_GRAVAR_NOVOS) { await novos(win, pasta, print); app.quit(); return; }
+
   // quadros do GIF: o começo, com as sessões digitando e mudando de status
   await dormir(1500);
   // (pula quadros vazios: se a janela ainda não desenhou, a captura volta em branco e quebra o GIF)
@@ -44,3 +47,31 @@ module.exports = async function gravar(win, pasta) {
   }
   app.quit();
 };
+
+async function novos(win, pasta, print) {
+  const js = (c) => win.webContents.executeJavaScript(c).catch(() => {});
+  await dormir(3500);
+  // tela de boas-vindas: quadros da animação do logo (vira boas-vindas.gif) e o print final
+  js(`window.hiveBoasVindas('en')`);
+  for (let i = 0, t0 = Date.now(); Date.now() - t0 < 4200; ) {
+    const t = Date.now();
+    const img = await win.webContents.capturePage();
+    if (!img.isEmpty()) fs.writeFileSync(path.join(pasta, `b${String(i++).padStart(4, '0')}.png`), img.toPNG());
+    await dormir(Math.max(0, 70 - (Date.now() - t)));
+  }
+  await dormir(800);
+  await print('boas-vindas.png');
+  await js(`document.querySelector('.ob-ops button[data-l="en"]').click()`);
+  await dormir(900);
+  // tutorial: passo das sessões (3º)
+  js(`window.hiveTutorial(window.IDIOMA)`);
+  await dormir(900);
+  for (let k = 0; k < 2; k++) { await js(`document.querySelector('.ob-prox').click()`); await dormir(700); }
+  await print('tutorial.png');
+  await js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+  await dormir(600);
+  // Remote Control de outro PC: painel com o claude.ai/code
+  await js(`document.getElementById('nuvemBtn').click()`);
+  await dormir(9000);
+  await print('remoto.png');
+}

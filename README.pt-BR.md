@@ -18,6 +18,12 @@
 
 <img src="docs/demo.gif" alt="Hive CLI rodando quatro sessões do Claude Code em grade 2×2, com os status mudando ao vivo na barra lateral" width="100%"/>
 
+<br/><br/>
+
+**Uma linha no PowerShell e, cerca de um minuto depois, está pronto:**
+
+<img src="docs/instalador.gif" alt="O instalador de uma linha: confere Node.js, Git e Claude Code, baixa o Hive CLI e instala" width="88%"/>
+
 </div>
 
 ---
@@ -77,8 +83,11 @@ Abra sessões com Remote Control e converse com as que rodam nos seus outros com
 ### 🎨 Temas
 Hive, Dracula, Escuro, One Dark, Tokyo Night, Catppuccin, Nord, Gruvbox, GitHub Dark e Solarized. Passe o mouse para ver a prévia e clique para aplicar: a interface inteira e todos os terminais abertos trocam na hora.
 
+### 👋 Primeira abertura
+Uma tela de boas-vindas pergunta o idioma (português ou inglês) e um tour de 6 passos mostra onde fica cada coisa. Dá para rever quando quiser no menu 🎨.
+
 ### 🌐 Português e inglês
-A interface segue o idioma do Windows, ou escolha você mesmo com `idiomaApp`.
+Troque o idioma quando quiser no menu 🎨: a interface e as respostas do Claude acompanham.
 
 </td>
 </tr>
@@ -96,6 +105,17 @@ A interface segue o idioma do Windows, ou escolha você mesmo com `idiomaApp`.
 </table>
 
 <img src="docs/temas.png" alt="Temas: Dracula, Tokyo Night, Nord, Gruvbox"/>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/boas-vindas.png" alt="Tela de boas-vindas com a escolha de idioma"/></td>
+<td width="50%"><img src="docs/tutorial.png" alt="O tour da primeira abertura"/></td>
+</tr>
+<tr>
+<td align="center"><sub>Boas-vindas: escolha o idioma</sub></td>
+<td align="center"><sub>Um tour rápido na primeira abertura</sub></td>
+</tr>
+</table>
 
 <img src="docs/tela.png" alt="Quatro sessões em grade 2×2"/>
 <p align="center"><sub>Quatro agentes, quatro status: trabalhando, finalizado, finalizado e esperando permissão.</sub></p>
@@ -273,6 +293,7 @@ Todos os prints e o GIF acima saíram de um modo demonstração com dados de exe
 npm run demo              # abre o Hive CLI com sessões e projetos de exemplo
 npm run demo -- --gravar  # regrava docs/*.png e docs/demo.gif (precisa do ffmpeg)
 npm run demo -- --gravar --en   # o mesmo, com a interface em inglês (*-en.png)
+node_modules\electron\dist\electron.exe demo\gravar-instalador.js   # regrava o docs/instalador.gif
 ```
 
 O agente de demonstração ([`demo/agente-demo.js`](demo/agente-demo.js)) só toca um roteiro, sem chamar nenhuma IA.

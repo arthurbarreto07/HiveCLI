@@ -1,0 +1,33 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: #0d0f14; overflow: hidden; }
+  body { padding: 22px; font-family: 'Segoe UI', sans-serif; }
+  .janela { height: 100%; border-radius: 10px; overflow: hidden; border: 1px solid #2b2b2b; background: #0c0c0c; display: flex; flex-direction: column; box-shadow: 0 20px 50px #000a; }
+  .topo { height: 38px; background: #1f1f1f; display: flex; align-items: flex-end; padding-left: 10px; gap: 4px; }
+  .aba { height: 32px; padding: 0 14px; background: #0c0c0c; border-radius: 7px 7px 0 0; color: #e8e8e8; font-size: 12.5px; display: flex; align-items: center; gap: 8px; }
+  .aba i { width: 14px; height: 14px; border-radius: 3px; background: #2a5bd7; display: grid; place-items: center; color: #fff; font: 700 9px Consolas, monospace; font-style: normal; }
+  .mais { color: #9a9a9a; font-size: 18px; padding: 0 10px 6px; }
+  .ctl { margin-left: auto; display: flex; gap: 28px; color: #9a9a9a; font-size: 13px; padding: 0 18px 9px; align-self: center; }
+  #term { flex: 1; padding: 10px 6px 6px 12px; }
+  .xterm-viewport { overflow: hidden !important; }
+</style></head>
+<body>
+  <div class="janela">
+    <div class="topo"><div class="aba"><i>&gt;_</i>Windows PowerShell</div><div class="mais">+</div><div class="ctl"><span>—</span><span>☐</span><span>✕</span></div></div>
+    <div id="term"></div>
+  </div>
+  <script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
+  <script>
+    const { ipcRenderer } = require('electron');
+    const term = new Terminal({
+      cols: 106, rows: 26, fontFamily: "'Cascadia Mono', 'Cascadia Code', Consolas, monospace", fontSize: 15, lineHeight: 1, letterSpacing: 0,
+      cursorBlink: false, cursorStyle: 'bar', allowProposedApi: true,
+      theme: { background: '#0c0c0c', foreground: '#cccccc', cursor: '#cccccc', yellow: '#f9f1a5', brightYellow: '#f9f1a5' },
+    });
+    term.open(document.getElementById('term'));
+    ipcRenderer.on('escrever', (_e, t) => term.write(t));
+  </script>
+</body></html>
