@@ -734,7 +734,7 @@
     }
 
     const info = await window.term.abrir({ ...opts, cols: 100, rows: 30 });
-    const s = { info, xterm, fit, painel, fim, tudo: false };
+    const s = { info, xterm, fit, painel, fim, tudo: false, teleport: !!opts.teleport };
     mic.onclick = async (e) => {
       e.stopPropagation();
       if (!info.viva) return;
@@ -1303,7 +1303,28 @@
   }
 
   // ---------- eventos ----------
-  window.term.onData(({ id, data }) => abertas.get(id)?.xterm.write(data));
+  window.term.onData(({ id, data }) => {
+    const s = abertas.get(id);
+    if (!s) return;
+    s.xterm.write(data);
+    if (s.teleport && !s.avisoRC) {
+      // "Trazer da nuvem" numa sessão de Remote Control: o Claude só diz em inglês que não dá.
+      // Explica em português e aponta onde ela está.
+      s.bufTp = ((s.bufTp || '') + data.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '')).slice(-3000);
+      if (/teleport\s*this\s*Remote\s*Control\s*session/i.test(s.bufTp)) avisoRemoteControl(s); // o ConPTY pode quebrar a linha só com códigos de cursor
+    }
+  });
+  function avisoRemoteControl(s) {
+    s.avisoRC = true;
+    const en = window.IDIOMA === 'en';
+    const caixa = document.createElement('div');
+    caixa.className = 'dica-painel';
+    caixa.innerHTML = en
+      ? '<b>This is a Remote Control session.</b> It runs on a computer, not in the cloud, so there is nothing to bring from there.<br>If it runs on this PC, open it from <b>In the background</b> in the sidebar. If it runs on another PC, continue it there or in the Claude app.<button>Got it</button>'
+      : '<b>Essa é uma sessão de Remote Control.</b> Ela roda num computador, não na nuvem, então não tem o que trazer de lá.<br>Se ela roda neste PC, abra pelo card em <b>Em segundo plano</b>, na barra lateral. Se roda em outro PC, continue por lá ou pelo app do Claude.<button>Entendi</button>';
+    caixa.querySelector('button').onclick = (e) => { e.stopPropagation(); caixa.remove(); };
+    s.painel.appendChild(caixa);
+  }
   window.term.onExit(({ id }) => {
     const s = abertas.get(id);
     if (!s) return;

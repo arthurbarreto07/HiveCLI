@@ -405,6 +405,14 @@
   .fim button:hover { background: var(--destaque); color: #000; }
   #boasvindas { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; color: var(--fraco); }
   #boasvindas b { color: var(--texto); font-size: 22px; letter-spacing: .2em; }
+  /* aviso explicativo por cima do painel (ex.: Remote Control em "Trazer da nuvem") */
+  .dica-painel { position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 6; padding: 14px 16px; border-radius: 12px; font-family: 'Segoe UI', Inter, system-ui, sans-serif;
+    background: var(--painel); border: 1px solid color-mix(in srgb, var(--destaque) 55%, transparent); color: var(--texto);
+    font-size: 13px; line-height: 1.55; box-shadow: 0 12px 32px #0008; animation: dicaEntra .25s ease-out; }
+  .dica-painel b { color: var(--destaque); font-weight: 600; }
+  .dica-painel button { display: block; margin-top: 10px; padding: 5px 14px; border-radius: 8px; border: 0; cursor: pointer;
+    background: var(--destaque); color: var(--sobre); font: inherit; font-weight: 600; }
+  @keyframes dicaEntra { from { opacity: 0; transform: translateY(8px); } }
 </style>
 </head>
 <body>
