@@ -595,6 +595,7 @@
   }
 
   function mudarLayout(n) {
+    if (workspacePronto && layout !== n) piscar(n === 1 ? '1 painel' : `${n} painéis`);
     layout = n;
     const visiveis = slots.filter(Boolean);
     // completa com outras sessões abertas do Hive que estejam fora da tela
@@ -1389,7 +1390,10 @@
     tema = window.coresDoTema(id, cfg);
     window.aplicarCoresUi(tema.ui);
     for (const s of abertas.values()) if (s.xterm) s.xterm.options.theme = tema.terminal;
-    if (salvar) localStorage.setItem('hive.tema', id);
+    if (salvar) {
+      localStorage.setItem('hive.tema', id);
+      piscar(`Tema: ${window.TEMAS[id].nome}`);
+    }
   }
   $('temaBtn').onclick = (e) => {
     e.stopPropagation();

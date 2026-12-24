@@ -83,6 +83,7 @@
   };
   const pl = (n, um, varios) => `${n} ${+n === 1 ? um : varios}`;
   const REGRAS = [
+    [/^Tema: (.+)$/, (_, nome) => `Theme: ${nome}`],
     [/^(\d+) sess(?:ão|ões)( ·)?$/, (_, n, p) => pl(n, 'session', 'sessions') + (p || '')],
     [/^(\d+) rodando$/, (_, n) => `${n} running`],
     [/^(\d+) sess(?:ão|ões) selecionadas?$/, (_, n) => pl(n, 'session', 'sessions') + ' selected'],
